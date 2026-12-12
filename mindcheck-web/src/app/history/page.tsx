@@ -185,7 +185,7 @@ export default function HistoryPage() {
       <footer className="bg-surface-container-lowest dark:bg-background w-full py-section-padding border-t border-outline-variant mt-auto">
         <div className="flex flex-col items-center text-center px-gutter max-w-container-max mx-auto">
           <p className="font-caption-sm text-caption-sm text-on-surface-variant max-w-2xl">
-            MindCheck is not a substitute for professional medical diagnosis. Please contact a mental health professional if you are in an emergency.
+            MindCheck is not a replacement for professional medical diagnosis. Please contact a mental health professional if you are in an emergency.
           </p>
           <p className="font-caption-sm text-caption-sm text-on-surface-variant mt-2">© {new Date().getFullYear()} MindCheck. All rights reserved.</p>
         </div>

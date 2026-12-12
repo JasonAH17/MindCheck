@@ -6,14 +6,14 @@ import { useRouter } from "next/navigation";
 
 /* ── 8 PHQ-8 Interview Questions (DAIC-WOZ style) ───────────────────────── */
 const QUESTIONS = [
-  "Let's start by talking about things you usually enjoy. Lately, have you felt like you've lost interest or pleasure in doing them? Tell me a bit about how you've been feeling about your hobbies or daily activities.",
-  "I'd like to hear about your mood recently. Over the past couple of weeks, have you been feeling down, depressed, or perhaps a bit hopeless? Could you share what's been on your mind?",
-  "Let's talk about your sleep. How have you been sleeping lately? Tell me if you've had any trouble falling asleep, staying asleep, or maybe even sleeping too much.",
-  "How has your energy level been? Do you find yourself feeling tired or exhausted often? Tell me about a typical day and how you feel physically.",
-  "What about your eating habits? Have you noticed any changes, like a poor appetite or perhaps overeating? Tell me how your relationship with food has been lately.",
-  "How have you been feeling about yourself? Have there been moments where you felt bad, or like you let yourself or your family down? Feel free to share your thoughts openly.",
-  "Can you tell me about your focus and concentration? For example, when you read or watch TV, do you find your mind wandering? Tell me how it's been for you.",
-  "Have you or others noticed any changes in how you move or speak? Like moving much slower than usual, or maybe the opposite—feeling restless and unable to sit still? Tell me about it.",
+  "Let's start with things you usually enjoy. Lately, have you felt less interested in your hobbies or daily activities? Tell me a bit about how that's been.",
+  "How has your mood been over the past couple of weeks? Have you been feeling down, depressed, or hopeless? Share whatever has been on your mind.",
+  "Let's talk about your sleep. Have you had trouble falling asleep, staying asleep, or sleeping much more than usual lately?",
+  "How has your energy level been? Do you often feel tired or drained during a typical day?",
+  "What about your eating habits? Have you noticed a drop in appetite or found yourself overeating recently?",
+  "How have you been feeling about yourself? Have there been times when you felt like a failure or like you let yourself or your family down?",
+  "How has your focus and concentration been? For example, do you find it hard to stay focused when reading, studying, or watching something?",
+  "Have you or people around you noticed changes in how you move or speak, like moving much slower than usual, or feeling restless and unable to sit still?",
 ];
 
 const QUICK_OPTIONS = [
@@ -39,9 +39,12 @@ type Message = { role: "bot" | "user"; text: string };
 export default function ChatScreening() {
   const router = useRouter();
   const [messages, setMessages] = useState<Message[]>([
-    { role: "bot", text: "Hello! I'm going to ask you 8 short questions based on the PHQ-8 screening. Please answer honestly — all data stays anonymous and is not stored on any server.\n\nLet's begin." },
+    { role: "bot", text: "Hi! I'll ask you 8 short questions based on the PHQ-8 screening. Take your time and answer honestly. Your responses stay anonymous and are never stored on any server.\n\nLet's begin." },
     { role: "bot", text: QUESTIONS[0] },
   ]);
+  const [consentScreening, setConsentScreening] = useState(false);
+  const [consentResearch, setConsentResearch] = useState(false);
+  const [hasStarted, setHasStarted] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
   const [answers, setAnswers] = useState<string[]>([]);
   const [inputValue, setInputValue] = useState("");
@@ -74,7 +77,11 @@ export default function ChatScreening() {
         const res = await fetch("/api/predict", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ answers: allAnswers }),
+          body: JSON.stringify({
+            answers: allAnswers,
+            consent_screening: consentScreening,
+            consent_research_storage: consentResearch,
+          }),
         });
 
         if (!res.ok) {
@@ -126,11 +133,11 @@ export default function ChatScreening() {
 
         const totalScore = fallbackScores.reduce((s, v) => s + v, 0);
         let severity;
-        if (totalScore <= 4) severity = { label: "Minimal", color: "green", description: "Minimal depression — no treatment typically needed." };
-        else if (totalScore <= 9) severity = { label: "Mild", color: "amber", description: "Mild depression — watchful waiting recommended." };
-        else if (totalScore <= 14) severity = { label: "Moderate", color: "orange", description: "Moderate depression — consultation recommended." };
-        else if (totalScore <= 19) severity = { label: "Moderately Severe", color: "red-orange", description: "Moderately severe depression — active treatment recommended." };
-        else severity = { label: "Severe", color: "red", description: "Severe depression — immediate referral recommended." };
+        if (totalScore <= 4) severity = { label: "Minimal", color: "green", description: "Minimal symptoms. No specific treatment is typically needed." };
+        else if (totalScore <= 9) severity = { label: "Mild", color: "amber", description: "Mild symptoms. Watchful waiting and periodic check-ins are recommended." };
+        else if (totalScore <= 14) severity = { label: "Moderate", color: "orange", description: "Moderate symptoms. Consultation with a mental health professional is recommended." };
+        else if (totalScore <= 19) severity = { label: "Moderately Severe", color: "red-orange", description: "Moderately severe symptoms. Active treatment such as therapy or medical care is recommended." };
+        else severity = { label: "Severe", color: "red", description: "Severe symptoms. Immediate consultation with a mental health specialist is strongly advised." };
 
         const combined = allAnswers.join(" ").toLowerCase();
         const negWordsList = ["hopeless","worthless","empty","tired","sad","lonely","fail","useless","burden","numb","anxious","hate","depressed","miserable","terrible","awful","struggling","suffering","exhausted","overwhelmed","stressed","worried", "sedih", "capek", "lelah", "hampa", "kesepian", "gagal", "beban", "benci", "stres", "bingung", "hancur", "buruk"];
@@ -162,7 +169,7 @@ export default function ChatScreening() {
         setTimeout(() => router.push("/result"), 1200);
       }
     },
-    [router],
+    [router, consentScreening, consentResearch],
   );
 
   /* ── Handle user answer ─────────────────────────────────────────────── */
@@ -260,9 +267,9 @@ export default function ChatScreening() {
           </div>
           <div className="mt-stack-lg bg-surface-container-low border border-outline-variant rounded p-stack-md flex items-start gap-2 flex-col">
             <span className="material-symbols-outlined text-primary text-[20px]" data-icon="info">info</span>
-            <p className="font-caption-sm text-caption-sm text-on-surface-variant">Answer honestly, all data is anonymous and processed locally.</p>
+            <p className="font-caption-sm text-caption-sm text-on-surface-variant">Answer honestly. Your responses stay anonymous and are never stored on a server.</p>
             <div className="w-full border-t border-outline-variant mt-4 pt-4 text-center">
-              <p className="text-[11px] text-on-surface-variant opacity-60">© 2023 MindCheck. All rights reserved.</p>
+              <p className="text-[11px] text-on-surface-variant opacity-60">© {new Date().getFullYear()} MindCheck. All rights reserved.</p>
             </div>
           </div>
         </aside>
@@ -278,6 +285,63 @@ export default function ChatScreening() {
           </div>
 
           {/* Chat Area */}
+          {!hasStarted ? (
+            <div className="flex-1 overflow-y-auto p-gutter flex items-center justify-center">
+              <div className="w-full max-w-xl bg-surface border border-outline-variant rounded-xl p-6 md:p-8 shadow-sm flex flex-col gap-5">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center shrink-0">
+                    <span className="material-symbols-outlined text-on-primary text-[20px]">verified_user</span>
+                  </div>
+                  <div>
+                    <h1 className="font-section-heading text-section-heading text-on-surface font-semibold">Before We Begin</h1>
+                    <p className="font-caption-sm text-caption-sm text-on-surface-variant">Please review and confirm your consent.</p>
+                  </div>
+                </div>
+
+                <div className="bg-surface-container-low border border-outline-variant rounded-lg p-4 text-sm text-on-surface-variant space-y-2">
+                  <p>MindCheck is an academic screening prototype based on PHQ-8. Results are estimates and do not replace professional medical diagnosis.</p>
+                  <p>You do not need an account. By default, your answers are not stored on our server.</p>
+                </div>
+
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={consentScreening}
+                    onChange={(e) => setConsentScreening(e.target.checked)}
+                    className="mt-1 w-4 h-4 accent-primary rounded"
+                  />
+                  <span className="text-sm text-on-surface">
+                    <strong>Required:</strong> I confirm I am 18 or older, understand this is not a clinical diagnosis, and agree to start the screening.
+                  </span>
+                </label>
+
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={consentResearch}
+                    onChange={(e) => setConsentResearch(e.target.checked)}
+                    className="mt-1 w-4 h-4 accent-primary rounded"
+                  />
+                  <span className="text-sm text-on-surface-variant">
+                    <strong>Optional (Anonymous Validation):</strong> Allow MindCheck to store my anonymous answers (no name or personal identity) for clinical psychology validation and ML model quality evaluation.
+                  </span>
+                </label>
+
+                <div className="flex items-center justify-between pt-2">
+                  <Link href="/" className="text-sm text-on-surface-variant hover:text-primary">
+                    Cancel
+                  </Link>
+                  <button
+                    onClick={() => setHasStarted(true)}
+                    disabled={!consentScreening}
+                    className="px-5 py-2.5 bg-primary-container text-on-primary rounded font-medium hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
+                  >
+                    Continue to Questions
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : (
           <div className="flex-1 overflow-y-auto p-gutter pt-[40px] space-y-stack-lg pb-56">
             {messages.map((msg, i) => (
               <div
@@ -320,9 +384,10 @@ export default function ChatScreening() {
 
             <div ref={chatEndRef} />
           </div>
+          )}
 
           {/* Input Area Fixed Bottom */}
-          {!isDone && (
+          {hasStarted && !isDone && (
             <div className="absolute bottom-0 left-0 w-full bg-surface-container-lowest border-t border-outline-variant p-gutter">
               {/* Text Input */}
               <div className="relative flex items-center">

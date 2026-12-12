@@ -269,15 +269,15 @@ def severity_category(score: float) -> dict:
     """Return severity category info based on PHQ-8 total score."""
     score = round(score)
     if score <= 4:
-        return {"label": "Minimal", "color": "green", "description": "Minimal depression — no treatment typically needed."}
+        return {"label": "Minimal", "color": "green", "description": "Minimal symptoms. No specific treatment is typically needed."}
     elif score <= 9:
-        return {"label": "Mild", "color": "amber", "description": "Mild depression — watchful waiting; repeat screening at follow-up."}
+        return {"label": "Mild", "color": "amber", "description": "Mild symptoms. Watchful waiting and a follow-up screening are recommended."}
     elif score <= 14:
-        return {"label": "Moderate", "color": "orange", "description": "Moderate depression — consultation with a mental health professional is recommended."}
+        return {"label": "Moderate", "color": "orange", "description": "Moderate symptoms. Consultation with a mental health professional is recommended."}
     elif score <= 19:
-        return {"label": "Moderately Severe", "color": "red-orange", "description": "Moderately severe depression — active treatment with pharmacotherapy and/or psychotherapy is recommended."}
+        return {"label": "Moderately Severe", "color": "red-orange", "description": "Moderately severe symptoms. Active treatment with therapy or medical care is recommended."}
     else:
-        return {"label": "Severe", "color": "red", "description": "Severe depression — immediate initiation of pharmacotherapy and referral to a mental health specialist."}
+        return {"label": "Severe", "color": "red", "description": "Severe symptoms. Immediate support and referral to a mental health specialist are strongly advised."}
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
