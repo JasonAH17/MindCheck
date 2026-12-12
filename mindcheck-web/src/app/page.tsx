@@ -16,6 +16,7 @@ export default function Home() {
           <div className="hidden md:flex items-center gap-8">
             <a className="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="#how-it-works">How it works</a>
             <Link className="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="/history">History</Link>
+            <Link className="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="/login">Team Portal</Link>
             <Link href="/chat" className="font-body-md text-body-md bg-primary-container text-on-primary px-5 py-3 rounded active:scale-95 duration-150 hover:opacity-90 whitespace-nowrap">
               Start Screening
             </Link>
@@ -25,6 +26,9 @@ export default function Home() {
           <div className="flex md:hidden items-center gap-4">
             <Link href="/history" className="text-on-surface-variant hover:text-primary p-2 flex items-center">
               <span className="material-symbols-outlined text-2xl" data-icon="history">history</span>
+            </Link>
+            <Link href="/login" className="text-on-surface-variant hover:text-primary p-2 flex items-center" title="Team Portal">
+              <span className="material-symbols-outlined text-2xl" data-icon="admin_panel_settings">admin_panel_settings</span>
             </Link>
           </div>
         </div>

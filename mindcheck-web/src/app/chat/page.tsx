@@ -42,6 +42,9 @@ export default function ChatScreening() {
     { role: "bot", text: "Hi! I'll ask you 8 short questions based on the PHQ-8 screening. Take your time and answer honestly. Your responses stay anonymous and are never stored on any server.\n\nLet's begin." },
     { role: "bot", text: QUESTIONS[0] },
   ]);
+  const [consentScreening, setConsentScreening] = useState(false);
+  const [consentResearch, setConsentResearch] = useState(false);
+  const [hasStarted, setHasStarted] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
   const [answers, setAnswers] = useState<string[]>([]);
   const [inputValue, setInputValue] = useState("");
@@ -74,7 +77,11 @@ export default function ChatScreening() {
         const res = await fetch("/api/predict", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ answers: allAnswers }),
+          body: JSON.stringify({
+            answers: allAnswers,
+            consent_screening: consentScreening,
+            consent_research_storage: consentResearch,
+          }),
         });
 
         if (!res.ok) {
@@ -162,7 +169,7 @@ export default function ChatScreening() {
         setTimeout(() => router.push("/result"), 1200);
       }
     },
-    [router],
+    [router, consentScreening, consentResearch],
   );
 
   /* ── Handle user answer ─────────────────────────────────────────────── */
@@ -278,6 +285,63 @@ export default function ChatScreening() {
           </div>
 
           {/* Chat Area */}
+          {!hasStarted ? (
+            <div className="flex-1 overflow-y-auto p-gutter flex items-center justify-center">
+              <div className="w-full max-w-xl bg-surface border border-outline-variant rounded-xl p-6 md:p-8 shadow-sm flex flex-col gap-5">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center shrink-0">
+                    <span className="material-symbols-outlined text-on-primary text-[20px]">verified_user</span>
+                  </div>
+                  <div>
+                    <h1 className="font-section-heading text-section-heading text-on-surface font-semibold">Before We Begin</h1>
+                    <p className="font-caption-sm text-caption-sm text-on-surface-variant">Please review and confirm your consent.</p>
+                  </div>
+                </div>
+
+                <div className="bg-surface-container-low border border-outline-variant rounded-lg p-4 text-sm text-on-surface-variant space-y-2">
+                  <p>MindCheck is an academic screening prototype based on PHQ-8. Results are estimates and do not replace professional medical diagnosis.</p>
+                  <p>You do not need an account. By default, your answers are not stored on our server.</p>
+                </div>
+
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={consentScreening}
+                    onChange={(e) => setConsentScreening(e.target.checked)}
+                    className="mt-1 w-4 h-4 accent-primary rounded"
+                  />
+                  <span className="text-sm text-on-surface">
+                    <strong>Required:</strong> I confirm I am 18 or older, understand this is not a clinical diagnosis, and agree to start the screening.
+                  </span>
+                </label>
+
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={consentResearch}
+                    onChange={(e) => setConsentResearch(e.target.checked)}
+                    className="mt-1 w-4 h-4 accent-primary rounded"
+                  />
+                  <span className="text-sm text-on-surface-variant">
+                    <strong>Optional (Anonymous Validation):</strong> Allow MindCheck to store my anonymous answers (no name or personal identity) for clinical psychology validation and ML model quality evaluation.
+                  </span>
+                </label>
+
+                <div className="flex items-center justify-between pt-2">
+                  <Link href="/" className="text-sm text-on-surface-variant hover:text-primary">
+                    Cancel
+                  </Link>
+                  <button
+                    onClick={() => setHasStarted(true)}
+                    disabled={!consentScreening}
+                    className="px-5 py-2.5 bg-primary-container text-on-primary rounded font-medium hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
+                  >
+                    Continue to Questions
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : (
           <div className="flex-1 overflow-y-auto p-gutter pt-[40px] space-y-stack-lg pb-56">
             {messages.map((msg, i) => (
               <div
@@ -320,9 +384,10 @@ export default function ChatScreening() {
 
             <div ref={chatEndRef} />
           </div>
+          )}
 
           {/* Input Area Fixed Bottom */}
-          {!isDone && (
+          {hasStarted && !isDone && (
             <div className="absolute bottom-0 left-0 w-full bg-surface-container-lowest border-t border-outline-variant p-gutter">
               {/* Text Input */}
               <div className="relative flex items-center">
