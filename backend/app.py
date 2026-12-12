@@ -1,0 +1,392 @@
+"""
+MindCheck Flask Backend — serves PHQ-8 predictions from the trained
+MPNetMultiOutputRegressor model.
+
+Endpoints:
+    POST /predict   — accepts {"answers": ["...", ...]} (8 text answers)
+    GET  /health    — health check
+"""
+
+import json
+import os
+import re
+import numpy as np
+import torch
+import torch.nn as nn
+from flask import Flask, request, jsonify
+from flask_cors import CORS
+from transformers import AutoTokenizer, AutoModel
+from huggingface_hub import hf_hub_download
+
+from preprocessing import text_for_lexical, text_for_model
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# 1. CONFIG
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# Weights live on the Hugging Face Hub (private repo → needs HF_TOKEN).
+# A local file at MODEL_PATH, if present, is used instead (handy for dev).
+MODEL_REPO = os.environ.get("MODEL_REPO", "JAH17/DAICWOZ-MPNet")
+MODEL_FILE = os.environ.get("MODEL_FILE", "model.pt")
+LOCAL_MODEL_PATH = os.environ.get(
+    "MODEL_PATH",
+    os.path.join(os.path.dirname(__file__), "..", "NOTEBOOK&MODEL", "model.pt"),
+)
+
+
+SCALER_FILE = os.environ.get("SCALER_FILE", "nv_scaler.json")
+LOCAL_SCALER_PATH = os.environ.get(
+    "SCALER_PATH",
+    os.path.join(os.path.dirname(__file__), "..", "NOTEBOOK&MODEL", "nv_scaler.json"),
+)
+
+
+def resolve_hub_file(local_path: str, filename: str) -> str:
+    if os.path.isfile(local_path):
+        return local_path
+    print(f"Downloading {filename} from {MODEL_REPO} ...")
+    return hf_hub_download(
+        repo_id=MODEL_REPO,
+        filename=filename,
+        token=os.environ.get("HF_TOKEN"),
+    )
+
+
+MODEL_PATH = resolve_hub_file(LOCAL_MODEL_PATH, MODEL_FILE)
+MODEL_NAME = "sentence-transformers/all-mpnet-base-v2"
+MAX_LEN = 512
+HEAD_TOKENS = 256
+TAIL_TOKENS = 256
+NV_SIZE = 18
+N_TARGETS = 8   # PHQ-8 items
+N_OUTPUTS = 9   # 8 items + PHQ8_Score total
+DEVICE = "cpu"  # keep on CPU for serving
+
+PHQ_ITEM_NAMES = [
+    "NoInterest",
+    "Depressed",
+    "Sleep",
+    "Tired",
+    "Appetite",
+    "Failure",
+    "Concentration",
+    "Psychomotor",
+]
+
+# Feature order the model was trained on (ALL_EXTRA_COLS, notebook cell 94)
+NV_COLUMNS = [
+    "nv_laugh", "nv_sigh", "nv_cough", "nv_breath", "nv_sniff", "nv_groan",
+    "nv_pause", "nv_um", "nv_uh", "nv_total", "filler_count",
+    "word_count", "utterance_count", "avg_utt_len", "response_brevity",
+    "neg_ratio", "pos_ratio", "sentiment_gap",
+]
+NONVERBAL_TAGS = ["laugh", "sigh", "cough", "breath", "sniff", "groan", "pause", "um", "uh"]
+
+# Word lists used to build the lexical features during training (cell 38)
+TRAIN_NEGATIVE_WORDS = {"hopeless", "worthless", "empty", "tired", "sad", "lonely",
+                        "fail", "useless", "burden", "numb", "anxious", "hate"}
+TRAIN_POSITIVE_WORDS = {"happy", "good", "fine", "great", "better", "enjoy",
+                        "love", "hope", "okay", "well", "improving"}
+TRAIN_FILLER_PATTERN = re.compile(r"\b(um|uh|uhm|hmm|hm)\b")
+
+# Wider lists, only used for the words shown back to the user in the UI
+NEGATIVE_WORDS = {
+    "hopeless", "worthless", "empty", "tired", "sad", "lonely",
+    "fail", "useless", "burden", "numb", "anxious", "hate",
+    "depressed", "miserable", "terrible", "awful", "horrible",
+    "struggling", "suffering", "pain", "hurt", "crying",
+    "helpless", "frustrated", "angry", "guilty", "ashamed",
+    "exhausted", "overwhelmed", "stressed", "worried", "afraid",
+}
+
+POSITIVE_WORDS = {
+    "happy", "good", "fine", "great", "better", "enjoy",
+    "love", "hope", "okay", "well", "improving", "grateful",
+    "excited", "motivated", "confident", "peaceful", "calm",
+    "cheerful", "satisfied", "content", "wonderful", "amazing",
+}
+
+FILLER_PATTERN = re.compile(r"\b(um|uh|uhm|hmm|hm|erm|er|ah|like|you know)\b", re.I)
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# 2. MODEL DEFINITION  (must match the notebook exactly)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+class MPNetMultiOutputRegressor(nn.Module):
+    """
+    MPNet encoder + MLP head (matches `MultiOutputTransformer` in
+    DAIC_WOZ_REG.ipynb, which produced model.pt).
+
+    Architecture:
+        Encoder   → last_hidden_state[:, 0]  (B, 768)   CLS pooling
+        Concat    → [cls, nv]                 (B, 768 + NV_SIZE)
+        Head      → Linear 256 → LayerNorm → GELU → Dropout
+                    → Linear 64 → GELU → Linear N_OUTPUTS
+    Outputs: PHQ8_1..PHQ8_8 (0-3 each) + PHQ8_Score (0-24).
+    """
+
+    def __init__(self, model_name=MODEL_NAME, nv_size=NV_SIZE,
+                 n_outputs=N_OUTPUTS, dropout=0.1):
+        super().__init__()
+        self.encoder = AutoModel.from_pretrained(model_name)
+        hidden = self.encoder.config.hidden_size  # 768
+        self.dropout = nn.Dropout(dropout)
+        self.head = nn.Sequential(
+            nn.Linear(hidden + nv_size, 256),
+            nn.LayerNorm(256),
+            nn.GELU(),
+            nn.Dropout(dropout),
+            nn.Linear(256, 64),
+            nn.GELU(),
+            nn.Linear(64, n_outputs),
+        )
+
+    def forward(self, input_ids, attention_mask, nv_features):
+        out = self.encoder(input_ids=input_ids, attention_mask=attention_mask)
+        pooled = self.dropout(out.last_hidden_state[:, 0, :])  # CLS
+        x = torch.cat([pooled, nv_features], dim=-1)
+        return self.head(x)  # (B, N_OUTPUTS)
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# 3. TOKENIZATION (Head-Tail truncation — matches notebook)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+def tokenize_head_tail(text, tokenizer, max_len=MAX_LEN,
+                       head=HEAD_TOKENS, tail=TAIL_TOKENS):
+    """Tokenize with head-tail truncation strategy."""
+    ids = tokenizer(
+        text,
+        add_special_tokens=False,
+        return_attention_mask=False,
+        return_token_type_ids=False,
+    )["input_ids"]
+
+    bos = tokenizer.cls_token_id or tokenizer.bos_token_id
+    eos = tokenizer.sep_token_id or tokenizer.eos_token_id
+    inner = max_len - 2
+
+    if len(ids) > inner:
+        h = min(head, inner // 2)
+        t = inner - h
+        ids = ids[:h] + ids[-t:]
+
+    ids = [bos] + ids + [eos]
+    pad = max_len - len(ids)
+    mask = [1] * len(ids) + [0] * pad
+    ids = ids + [tokenizer.pad_token_id] * pad
+
+    return ids, mask
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# 4. NV FEATURE EXTRACTION (adapted for chatbot text — no audio)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+def extract_nv_features(answers: list[str]) -> np.ndarray:
+    """
+    Build the 18 raw extra features exactly as the notebook did, treating each
+    answer as one participant utterance:
+
+        nv_* / nv_total  count of <tag> markers (cell 24; typed text has none)
+        filler_count     um|uh|uhm|hmm|hm in the raw text (cell 24)
+        word_count       words in the joined transcript (cell 24)
+        utterance_count  number of non-empty answers (cell 24)
+        avg_utt_len      word_count / (utterance_count + 1)   (cell 37)
+        response_brevity utterance_count < 50                 (cell 37)
+        neg/pos_ratio,   on the cleaned + lemmatized text      (cells 33, 38)
+        sentiment_gap
+    """
+    utterances = [str(a) for a in answers if str(a).strip()]
+    raw = " ".join(utterances)
+
+    nv = {f"nv_{t}": 0 for t in NONVERBAL_TAGS}
+    nv_total = 0
+    for utt in utterances:
+        for tag in re.findall(r"<([^>]+)>", utt.lower()):
+            tag_clean = (tag.strip().split() or [""])[0]
+            for known in NONVERBAL_TAGS:
+                if known in tag_clean:
+                    nv[f"nv_{known}"] += 1
+                    nv_total += 1
+                    break
+
+    word_count = len(raw.split())
+    utterance_count = len(utterances)
+
+    lex_words = set(text_for_lexical(raw).split())
+    neg = len(lex_words & TRAIN_NEGATIVE_WORDS)
+    pos = len(lex_words & TRAIN_POSITIVE_WORDS)
+    total = len(lex_words) + 1
+
+    feats = {
+        **nv,
+        "nv_total": nv_total,
+        "filler_count": len(TRAIN_FILLER_PATTERN.findall(raw.lower())),
+        "word_count": word_count,
+        "utterance_count": utterance_count,
+        "avg_utt_len": word_count / (utterance_count + 1),
+        "response_brevity": int(utterance_count < 50),
+        "neg_ratio": neg / total,
+        "pos_ratio": pos / total,
+        "sentiment_gap": (neg - pos) / total,
+    }
+    return np.array([feats[c] for c in NV_COLUMNS], dtype=np.float32)
+
+
+def load_nv_scaler():
+    """
+    StandardScaler stats from training (extra_scaler in the notebook),
+    exported to nv_scaler.json as {"columns": [...], "mean": [...], "scale": [...]}.
+    Without it, every feature is set to 0, i.e. the training mean.
+    """
+    try:
+        path = resolve_hub_file(LOCAL_SCALER_PATH, SCALER_FILE)
+    except Exception as e:  # file not uploaded yet
+        print(f"WARNING: {SCALER_FILE} not available ({type(e).__name__}); "
+              "NV features fall back to the training mean.")
+        return None
+    with open(path, encoding="utf-8") as f:
+        stats = json.load(f)
+    if stats.get("columns") != NV_COLUMNS:
+        raise ValueError(f"{SCALER_FILE} columns do not match NV_COLUMNS")
+    mean = np.asarray(stats["mean"], dtype=np.float32)
+    scale = np.asarray(stats["scale"], dtype=np.float32)
+    scale[scale == 0] = 1.0  # StandardScaler does the same for constant columns
+    print(f"Loaded NV scaler from {path}")
+    return mean, scale
+
+
+def scale_nv_features(raw: np.ndarray) -> np.ndarray:
+    if NV_SCALER is None:
+        return np.zeros_like(raw)
+    mean, scale = NV_SCALER
+    return (raw - mean) / scale
+
+
+def severity_category(score: float) -> dict:
+    """Return severity category info based on PHQ-8 total score."""
+    score = round(score)
+    if score <= 4:
+        return {"label": "Minimal", "color": "green", "description": "Minimal depression — no treatment typically needed."}
+    elif score <= 9:
+        return {"label": "Mild", "color": "amber", "description": "Mild depression — watchful waiting; repeat screening at follow-up."}
+    elif score <= 14:
+        return {"label": "Moderate", "color": "orange", "description": "Moderate depression — consultation with a mental health professional is recommended."}
+    elif score <= 19:
+        return {"label": "Moderately Severe", "color": "red-orange", "description": "Moderately severe depression — active treatment with pharmacotherapy and/or psychotherapy is recommended."}
+    else:
+        return {"label": "Severe", "color": "red", "description": "Severe depression — immediate initiation of pharmacotherapy and referral to a mental health specialist."}
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# 5. LOAD MODEL & TOKENIZER
+# ═══════════════════════════════════════════════════════════════════════════════
+
+print(f"Loading tokenizer: {MODEL_NAME}")
+tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
+
+print(f"Building model architecture...")
+model = MPNetMultiOutputRegressor(
+    model_name=MODEL_NAME,
+    nv_size=NV_SIZE,
+    n_outputs=N_OUTPUTS,
+    dropout=0.0,  # no dropout at inference
+)
+
+print(f"Loading weights from: {MODEL_PATH}")
+state_dict = torch.load(MODEL_PATH, map_location=DEVICE, weights_only=True)
+model.load_state_dict(state_dict)
+model.eval()
+model.to(DEVICE)
+print("✅ Model loaded successfully!")
+
+NV_SCALER = load_nv_scaler()
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# 6. FLASK APP
+# ═══════════════════════════════════════════════════════════════════════════════
+
+app = Flask(__name__)
+CORS(app)
+
+
+@app.route("/health", methods=["GET"])
+def health():
+    return jsonify({
+        "status": "ok",
+        "model": MODEL_NAME,
+        "targets": N_TARGETS,
+        "nv_scaler": "loaded" if NV_SCALER is not None else "missing (training-mean fallback)",
+    })
+
+
+@app.route("/predict", methods=["POST"])
+def predict():
+    """
+    Predict PHQ-8 scores from 8 interview answers.
+
+    Request body:
+        {"answers": ["answer1", "answer2", ..., "answer8"]}
+
+    Response:
+        {
+            "scores": [0-3, ...],       # 8 per-item scores
+            "total_score": 0-24,         # sum of items
+            "severity": {...},           # category info
+            "filler_count": int,
+            "negative_words": [str, ...],
+            "positive_words": [str, ...],
+            "item_names": [str, ...]
+        }
+    """
+    data = request.get_json(force=True)
+    answers = data.get("answers", [])
+
+    if len(answers) != 8:
+        return jsonify({"error": "Exactly 8 answers required"}), 400
+
+    # Combine all answers into one transcript (DAIC-WOZ style)
+    transcript = " ".join(answers)
+
+    # Tokenize the cleaned + lemmatized text, like `text_bert` in training
+    ids, mask = tokenize_head_tail(text_for_model(transcript), tokenizer)
+    input_ids = torch.tensor([ids], dtype=torch.long, device=DEVICE)
+    attention_mask = torch.tensor([mask], dtype=torch.long, device=DEVICE)
+
+    # Extract NV features
+    nv = scale_nv_features(extract_nv_features(answers))
+    nv_tensor = torch.from_numpy(nv).unsqueeze(0).to(DEVICE)
+
+    # Inference
+    with torch.no_grad():
+        preds = model(input_ids, attention_mask, nv_tensor)  # (1, 9)
+
+    # Post-process
+    scores_raw = preds[0, :N_TARGETS].cpu().numpy()  # ignore 9th (total) head
+    scores_clipped = np.clip(scores_raw, 0, 3).tolist()
+    scores_rounded = [round(s, 2) for s in scores_clipped]
+    total_score = round(sum(scores_rounded), 2)
+    severity = severity_category(total_score)
+
+    # Detect filler and sentiment words in the transcript
+    words_lower = set(transcript.lower().split())
+    detected_neg = sorted(words_lower & NEGATIVE_WORDS)
+    detected_pos = sorted(words_lower & POSITIVE_WORDS)
+    filler_count = len(FILLER_PATTERN.findall(transcript))
+
+    return jsonify({
+        "scores": scores_rounded,
+        "total_score": total_score,
+        "severity": severity,
+        "filler_count": filler_count,
+        "negative_words": detected_neg,
+        "positive_words": detected_pos,
+        "item_names": PHQ_ITEM_NAMES,
+    })
+
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=8000, debug=False)
