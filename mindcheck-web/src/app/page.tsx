@@ -77,17 +77,17 @@ export default function Home() {
           <div className="bg-surface border-[0.5px] border-outline-variant rounded-lg p-6 flex flex-col gap-2 hover:shadow-md transition-shadow duration-300">
             <span className="material-symbols-outlined text-primary mb-2 text-[24px]" data-icon="visibility_off" style={{ fontVariationSettings: "'FILL' 0, 'wght' 300" }}>visibility_off</span>
             <h3 className="font-section-heading text-section-heading text-on-surface">Anonymous & Free</h3>
-            <p className="font-body-md text-body-md text-on-surface-variant">Data is not stored permanently. All processing happens locally.</p>
+            <p className="font-body-md text-body-md text-on-surface-variant">No account needed. Your answers are never stored on a server, and history stays on your device.</p>
           </div>
           <div className="bg-surface border-[0.5px] border-outline-variant rounded-lg p-6 flex flex-col gap-2 hover:shadow-md transition-shadow duration-300">
             <span className="material-symbols-outlined text-primary mb-2 text-[24px]" data-icon="assignment" style={{ fontVariationSettings: "'FILL' 0, 'wght' 300" }}>assignment</span>
             <h3 className="font-section-heading text-section-heading text-on-surface">PHQ-8 Based</h3>
-            <p className="font-body-md text-body-md text-on-surface-variant">Validated global medical questionnaire standard used by professionals.</p>
+            <p className="font-body-md text-body-md text-on-surface-variant">Built on a clinically validated questionnaire used by healthcare professionals worldwide.</p>
           </div>
           <div className="bg-surface border-[0.5px] border-outline-variant rounded-lg p-6 flex flex-col gap-2 hover:shadow-md transition-shadow duration-300">
             <span className="material-symbols-outlined text-primary mb-2 text-[24px]" data-icon="bolt" style={{ fontVariationSettings: "'FILL' 0, 'wght' 300" }}>bolt</span>
             <h3 className="font-section-heading text-section-heading text-on-surface">Instant Results</h3>
-            <p className="font-body-md text-body-md text-on-surface-variant">Get an immediate summary with AI-powered analysis of your responses.</p>
+            <p className="font-body-md text-body-md text-on-surface-variant">Get an immediate score breakdown and clear guidance right after you finish.</p>
           </div>
         </section>
 
@@ -104,30 +104,30 @@ export default function Home() {
                   What is the PHQ-8?
                 </h2>
                 <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-                  The <strong>Patient Health Questionnaire (PHQ-8)</strong> is a standardized diagnostic tool used by healthcare professionals worldwide to screen for and measure the severity of depression. It consists of 8 carefully formulated questions based on the DSM-5 criteria for major depressive disorder.
+                  The <strong>Patient Health Questionnaire (PHQ-8)</strong> is a standard screening tool used by healthcare professionals worldwide to measure depression severity. It covers 8 core questions based on DSM-5 criteria for major depressive disorder.
                 </p>
                 
                 <h3 className="font-section-heading text-section-heading mt-4 font-semibold text-on-surface">Severity Categories</h3>
                 <ul className="space-y-3 font-body-md text-body-md text-on-surface-variant">
                   <li className="flex items-start gap-3">
                     <span className="w-3 h-3 rounded-full bg-green-500 mt-1.5 shrink-0"></span>
-                    <div><strong>0-4: Minimal</strong> &mdash; No specific treatment typically needed. Normal emotional fluctuations.</div>
+                    <div><strong>0-4 (Minimal):</strong> Normal emotional ups and downs. No specific treatment is usually needed.</div>
                   </li>
                   <li className="flex items-start gap-3">
                     <span className="w-3 h-3 rounded-full bg-amber-500 mt-1.5 shrink-0"></span>
-                    <div><strong>5-9: Mild</strong> &mdash; Watchful waiting recommended. Mild symptoms that may not significantly impact daily life.</div>
+                    <div><strong>5-9 (Mild):</strong> Mild symptoms that rarely disrupt daily life. Keep monitoring how you feel.</div>
                   </li>
                   <li className="flex items-start gap-3">
                     <span className="w-3 h-3 rounded-full bg-orange-500 mt-1.5 shrink-0"></span>
-                    <div><strong>10-14: Moderate</strong> &mdash; Treatment plan and consultation with a mental health professional is recommended.</div>
+                    <div><strong>10-14 (Moderate):</strong> Noticeable symptoms. Talking with a mental health professional is recommended.</div>
                   </li>
                   <li className="flex items-start gap-3">
                     <span className="w-3 h-3 rounded-full bg-red-400 mt-1.5 shrink-0"></span>
-                    <div><strong>15-19: Moderately Severe</strong> &mdash; Active treatment with pharmacotherapy and/or psychotherapy is highly recommended.</div>
+                    <div><strong>15-19 (Moderately Severe):</strong> Significant symptoms. Active support such as therapy or medical treatment is recommended.</div>
                   </li>
                   <li className="flex items-start gap-3">
                     <span className="w-3 h-3 rounded-full bg-red-600 mt-1.5 shrink-0"></span>
-                    <div><strong>20-24: Severe</strong> &mdash; Immediate initiation of treatment and referral to a specialist is strongly advised.</div>
+                    <div><strong>20-24 (Severe):</strong> Severe symptoms. Seeking immediate help from a mental health specialist is strongly advised.</div>
                   </li>
                 </ul>
               </div>
@@ -152,10 +152,10 @@ export default function Home() {
           <h2 className="font-section-heading text-section-heading text-on-surface mb-8 text-center">How It Works</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {[
-              { icon: "chat_bubble", title: "Answer 8 Questions", desc: "Our chatbot asks 8 PHQ-8 interview questions — answer via quick chips or type freely." },
-              { icon: "psychology", title: "AI Analysis", desc: "Your responses are analyzed using a trained MPNet deep learning model from DAIC-WOZ research." },
-              { icon: "analytics", title: "Get Your Score", desc: "Receive per-question scores (0-3), total PHQ-8 score, and severity classification." },
-              { icon: "history", title: "Track Progress", desc: "Save results to your local history and track your mental health over time." },
+              { icon: "chat_bubble", title: "Answer 8 Questions", desc: "Respond to 8 open-ended PHQ-8 questions in your own words at your own pace." },
+              { icon: "psychology", title: "Text Analysis", desc: "Your responses are evaluated by an MPNet language model trained on DAIC-WOZ clinical interviews." },
+              { icon: "analytics", title: "Get Your Score", desc: "View your per-question breakdown, total PHQ-8 score, and severity category." },
+              { icon: "history", title: "Track Progress", desc: "Save results to your local browser history and review changes over time." },
             ].map((step, i) => (
               <div key={i} className="flex flex-col items-center text-center gap-3 p-4">
                 <div className="w-12 h-12 rounded-full bg-primary-container flex items-center justify-center mb-2">
