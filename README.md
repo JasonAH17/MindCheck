@@ -3,14 +3,14 @@
 
 > MindCheck adalah alat *screening* untuk keperluan edukasi, **bukan alat diagnosis**. Jika hasilnya mengkhawatirkan, konsultasikan ke tenaga profesional.
 
----
+
 
 ## Dataset
 Model AI pada MindCheck dilatih menggunakan **DAIC-WOZ Database** (Distress Analysis Interview Corpus - Wizard of Oz) yang dirilis oleh *Institute for Creative Technologies, University of Southern California (USC)*. Dataset DAIC-WOZ berisi rekaman audio, video, dan transkrip wawancara klinis ekstensif antara agen virtual (Ellie) dan pasien, lengkap dengan label skor PHQ-8.
 
 MindCheck memanfaatkan data **transkrip teks** dari DAIC-WOZ untuk melatih model MPNet *multi-output regressor* agar mampu memahami pola bahasa, rasio sentimen negatif, dan penggunaan *filler words* dari orang yang mengalami gejala depresi.
 
----
+
 
 ## Fitur Utama
 * **Conversational Interface:** Wawancara 8 langkah berbasis pertanyaan terbuka.
@@ -19,7 +19,7 @@ MindCheck memanfaatkan data **transkrip teks** dari DAIC-WOZ untuk melatih model
 * **Privacy First:** History disimpan di `localStorage` perangkat pengguna, tanpa database cloud.
 * **Fallback:** Jika server AI mati atau tidak bisa dijangkau, sistem otomatis beralih menggunakan algoritma *Keyword & Sentiment Matching* lokal yang ada di frontend.
 
----
+
 
 ## Arsitektur Deployment (v1)
 
@@ -39,7 +39,7 @@ Browser -> Vercel (Next.js, mindcheck-web/)
 | Backend | Hugging Face Space (Docker, CPU) | `backend/` |
 | Model (`model.pt`) | Hugging Face Model Repo | — |
 
----
+
 
 ## Menjalankan secara lokal
 
@@ -87,7 +87,7 @@ cd MindCheck
    ```
 2. Buka **`http://localhost:3000`**.
 
----
+
 
 ## Deployment
 
@@ -106,7 +106,7 @@ cd MindCheck
 
 > Space versi gratis akan sleep setelah 48 jam tidak dipakai. Buka `/health` beberapa menit sebelum demo supaya backend aktif.
 
----
+
 
 ## Struktur Aplikasi
 Penjelasan detail setiap folder dan file ada di **[`blueprint.md`](blueprint.md)**.
