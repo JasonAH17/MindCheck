@@ -3,6 +3,11 @@
 import Link from "next/link";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import {
+  validateSingleAnswer,
+  countMeaningfulWords,
+  MIN_WORDS_PER_ANSWER,
+} from "@/lib/validation";
 
 /* ── 8 PHQ-8 Interview Questions (DAIC-WOZ style) ───────────────────────── */
 const QUESTIONS = [
@@ -48,6 +53,7 @@ export default function ChatScreening() {
   const [currentStep, setCurrentStep] = useState(0);
   const [answers, setAnswers] = useState<string[]>([]);
   const [inputValue, setInputValue] = useState("");
+  const [inputError, setInputError] = useState<string | null>(null);
   const [isTyping, setIsTyping] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const chatEndRef = useRef<HTMLDivElement>(null);
@@ -83,6 +89,20 @@ export default function ChatScreening() {
             consent_research_storage: consentResearch,
           }),
         });
+
+        if (res.status === 422 || res.status === 400) {
+          const errData = await res.json().catch(() => ({}));
+          setIsTyping(false);
+          setIsSubmitting(false);
+          setMessages((prev) => [
+            ...prev,
+            {
+              role: "bot",
+              text: `${errData.error || "Your responses could not be evaluated reliably."} Please restart the screening and provide clear, detailed answers.`,
+            },
+          ]);
+          return;
+        }
 
         if (!res.ok) {
           console.warn(`Backend returned ${res.status}, falling back to local scoring`);
@@ -175,8 +195,15 @@ export default function ChatScreening() {
   /* ── Handle user answer ─────────────────────────────────────────────── */
   const handleAnswer = useCallback(
     (text: string) => {
-      if (isSubmitting || !text.trim()) return;
+      if (isSubmitting) return;
 
+      const check = validateSingleAnswer(text, answers);
+      if (!check.valid) {
+        setInputError(check.message);
+        return;
+      }
+
+      setInputError(null);
       const newAnswers = [...answers, text.trim()];
       setAnswers(newAnswers);
       setMessages((prev) => [...prev, { role: "user", text: text.trim() }]);
@@ -388,16 +415,27 @@ export default function ChatScreening() {
 
           {/* Input Area Fixed Bottom */}
           {hasStarted && !isDone && (
-            <div className="absolute bottom-0 left-0 w-full bg-surface-container-lowest border-t border-outline-variant p-gutter">
+            <div className="absolute bottom-0 left-0 w-full bg-surface-container-lowest border-t border-outline-variant p-gutter space-y-2">
+              {inputError && (
+                <div className="flex items-start gap-2 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded px-3 py-2">
+                  <span className="material-symbols-outlined text-[16px] shrink-0 mt-0.5">info</span>
+                  <span>{inputError}</span>
+                </div>
+              )}
               {/* Text Input */}
               <div className="relative flex items-center">
                 <input
                   ref={inputRef}
-                  className="w-full h-12 pl-4 pr-12 rounded border border-outline-variant focus:border-primary focus:ring-0 focus:outline-none bg-surface-container-lowest text-on-surface placeholder:text-[#888780] font-body-md text-body-md transition-colors"
-                  placeholder="Type your answer..."
+                  className={`w-full h-12 pl-4 pr-12 rounded border ${
+                    inputError ? "border-amber-400 focus:border-amber-500" : "border-outline-variant focus:border-primary"
+                  } focus:ring-0 focus:outline-none bg-surface-container-lowest text-on-surface placeholder:text-[#888780] font-body-md text-body-md transition-colors`}
+                  placeholder="Write a short sentence describing how you feel..."
                   type="text"
                   value={inputValue}
-                  onChange={(e) => setInputValue(e.target.value)}
+                  onChange={(e) => {
+                    setInputValue(e.target.value);
+                    if (inputError) setInputError(null);
+                  }}
                   onKeyDown={handleKeyDown}
                   disabled={isTyping || isSubmitting}
                 />
@@ -408,6 +446,12 @@ export default function ChatScreening() {
                 >
                   <span className="material-symbols-outlined" data-icon="send">send</span>
                 </button>
+              </div>
+              <div className="flex justify-between text-[11px] text-on-surface-variant opacity-75 px-1">
+                <span>Answer naturally in at least {MIN_WORDS_PER_ANSWER} words.</span>
+                <span>
+                  {countMeaningfulWords(inputValue)} / {MIN_WORDS_PER_ANSWER}+ words
+                </span>
               </div>
             </div>
           )}

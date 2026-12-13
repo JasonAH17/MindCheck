@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { validateAllAnswers } from "@/lib/validation";
 
 // A sleeping HF Space can take a while to wake up and load the model.
 export const maxDuration = 60;
@@ -9,37 +10,8 @@ const FLASK_URL = (process.env.FLASK_BACKEND_URL || "http://127.0.0.1:8000").rep
 const HF_TOKEN = process.env.HF_SPACE_TOKEN;
 const TIMEOUT_MS = 55_000;
 
-const ID_WORDS = new Set([
-  "saya", "aku", "tidak", "nggak", "gak", "ga", "yang", "dan", "atau", "dengan",
-  "untuk", "karena", "merasa", "tidur", "makan", "lelah", "capek", "sedih", "hari",
-  "sangat", "banget", "sering", "kadang", "selalu", "kurang", "lebih", "dalam",
-]);
-
-const EN_WORDS = new Set([
-  "the", "and", "have", "been", "feel", "feeling", "sleep", "tired", "with",
-  "that", "this", "from", "about", "days", "every", "not", "very", "just",
-  "more", "less", "work", "energy", "focus", "mood", "lately", "usually",
-]);
-
 const SAFETY_REGEX =
   /\b(suicide|suicidal|kill myself|end my life|self[\s-]?harm|hurt myself|want to die|bunuh diri|akhiri hidup|mengakhiri hidup|ingin mati|mau mati|menyakiti diri)\b/i;
-
-function detectLanguage(text: string): "en" | "id" | "mixed" | "unknown" {
-  const tokens = text.toLowerCase().match(/[a-z]+/g) || [];
-  if (tokens.length < 3) return "unknown";
-  let idCount = 0;
-  let enCount = 0;
-  for (const t of tokens) {
-    if (ID_WORDS.has(t)) idCount++;
-    if (EN_WORDS.has(t)) enCount++;
-  }
-  if (idCount === 0 && enCount === 0) return "unknown";
-  if (idCount > 0 && enCount > 0) {
-    const ratio = Math.min(idCount, enCount) / Math.max(idCount, enCount);
-    if (ratio >= 0.35) return "mixed";
-  }
-  return idCount > enCount ? "id" : "en";
-}
 
 function generateSessionCode(): string {
   const year = new Date().getFullYear();
@@ -58,27 +30,59 @@ export async function POST(request: Request) {
     const consentResearch = body?.consent_research_storage === true;
 
     if (!consentScreening) {
+      await logToSupabase({
+        sessionCode,
+        predictionStatus: "invalid_request",
+        detectedLanguage: "unknown",
+        consentScreening: false,
+        consentResearch: false,
+        safetyFlagTriggered: false,
+        nvScalerLoaded: false,
+        isFallback: false,
+        latencyMs: Date.now() - startedAt,
+      });
       return NextResponse.json(
-        { error: "Screening consent is required before submitting answers." },
+        { status: "invalid_request", error: "Screening consent is required before submitting answers." },
         { status: 400 },
       );
     }
 
-    if (
-      !Array.isArray(answers) ||
-      answers.length !== 8 ||
-      answers.some((a) => typeof a !== "string" || !a.trim())
-    ) {
+    // Safety pre-check (FR-13): check even before abstention so crisis help is never blocked
+    const rawCombined = Array.isArray(answers)
+      ? answers.filter((a): a is string => typeof a === "string").join(" ")
+      : "";
+    const safetyFlagTriggered = SAFETY_REGEX.test(rawCombined);
+
+    // Server-side input quality & language validation (FR-06, FR-07 Abstention)
+    const validation = validateAllAnswers(answers);
+    if (!validation.valid) {
+      await logToSupabase({
+        sessionCode,
+        predictionStatus: validation.status,
+        detectedLanguage: "unknown",
+        consentScreening,
+        consentResearch,
+        safetyFlagTriggered,
+        nvScalerLoaded: false,
+        isFallback: false,
+        latencyMs: Date.now() - startedAt,
+      });
+
+      const httpStatus = validation.status === "invalid_request" ? 400 : 422;
       return NextResponse.json(
-        { error: "Exactly 8 non-empty text answers are required." },
-        { status: 400 },
+        {
+          status: validation.status,
+          error: validation.error,
+          invalid_indices: validation.invalidIndices,
+          session_code: sessionCode,
+          safety_flag_triggered: safetyFlagTriggered,
+        },
+        { status: httpStatus },
       );
     }
 
-    const cleanAnswers = answers.map((a) => a.trim().slice(0, 2000));
+    const { cleanAnswers, detectedLanguage, languageWarning } = validation;
     const combinedText = cleanAnswers.join(" ");
-    const detectedLanguage = detectLanguage(combinedText);
-    const safetyFlagTriggered = SAFETY_REGEX.test(combinedText);
     const totalWordCount = combinedText.split(/\s+/).filter(Boolean).length;
     const avgAnswerWords = Number((totalWordCount / 8).toFixed(2));
 
@@ -110,6 +114,7 @@ export async function POST(request: Request) {
       const timedOut = fetchErr instanceof Error && fetchErr.name === "TimeoutError";
       return NextResponse.json(
         {
+          status: "unavailable",
           error: timedOut
             ? "Prediction backend is still waking up. Please try again in a minute."
             : "Failed to connect to prediction backend. Is the Flask server running?",
@@ -123,21 +128,43 @@ export async function POST(request: Request) {
     const latencyMs = Date.now() - startedAt;
 
     if (!res.ok) {
+      let errJson: Record<string, unknown> | null = null;
       const errText = await res.text();
+      try {
+        errJson = JSON.parse(errText);
+      } catch {
+        // plain text error
+      }
+
+      const isAbstention = res.status === 422;
+      const clientStatus =
+        typeof errJson?.status === "string"
+          ? errJson.status
+          : isAbstention
+          ? "insufficient_input"
+          : "unavailable";
+      const clientError =
+        typeof errJson?.error === "string"
+          ? errJson.error
+          : `Flask backend error: ${errText}`;
+
       await logToSupabase({
         sessionCode,
-        predictionStatus: "unavailable",
+        predictionStatus: isAbstention ? "insufficient_input" : "unavailable",
         detectedLanguage,
         consentScreening,
         consentResearch,
         safetyFlagTriggered,
         nvScalerLoaded: false,
-        isFallback: true,
+        isFallback: !isAbstention,
         latencyMs,
       });
       return NextResponse.json(
         {
-          error: `Flask backend error: ${errText}`,
+          status: clientStatus,
+          error: clientError,
+          off_topic_indices: errJson?.off_topic_indices,
+          avg_relevance: errJson?.avg_relevance,
           session_code: sessionCode,
           safety_flag_triggered: safetyFlagTriggered,
         },
@@ -178,15 +205,17 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       ...data,
+      status: "ok",
       session_code: sessionCode,
       detected_language: detectedLanguage,
+      language_warning: languageWarning,
       safety_flag_triggered: safetyFlagTriggered,
       saved_for_validation: savedForValidation,
     });
   } catch (error) {
     console.error("Proxy error:", error);
     return NextResponse.json(
-      { error: "Invalid request payload." },
+      { status: "invalid_request", error: "Invalid request payload." },
       { status: 400 },
     );
   }
