@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Logo, SiteFooter } from "@/components/brand";
+import { ArrowRight, Bookmark, Plus, Trash } from "@/components/icons";
 
 type SeverityInfo = {
   label: string;
@@ -25,11 +27,11 @@ type ResultData = {
 };
 
 const SEVERITY_BADGE_STYLES: Record<string, string> = {
-  Minimal:           "bg-green-100 text-green-800 border-green-200",
-  Mild:              "bg-amber-100 text-amber-800 border-amber-200",
-  Moderate:          "bg-orange-100 text-orange-800 border-orange-200",
-  "Moderately Severe": "bg-red-100 text-red-700 border-red-200",
-  Severe:            "bg-red-200 text-red-900 border-red-300",
+  Minimal:             "bg-[#e1f1e8] text-sev-minimal",
+  Mild:                "bg-warn-bg text-warn-text",
+  Moderate:            "bg-[#f8e4d6] text-sev-moderate",
+  "Moderately Severe": "bg-[#f6dfdb] text-sev-modsevere",
+  Severe:              "bg-[#f1d6d4] text-sev-severe",
 };
 
 export default function HistoryPage() {
@@ -47,7 +49,7 @@ export default function HistoryPage() {
   }, []);
 
   const clearHistory = () => {
-    if (confirm("Are you sure you want to clear all history? This cannot be undone.")) {
+    if (confirm("Delete all saved check-ins from this browser? This cannot be undone.")) {
       localStorage.removeItem("mindcheck_history");
       setHistory([]);
     }
@@ -55,154 +57,148 @@ export default function HistoryPage() {
 
   return (
     <>
-      {/* TopNavBar */}
-      <nav className="bg-surface dark:bg-on-background w-full top-0 sticky border-b border-outline-variant z-50">
-        <div className="flex items-center h-16 px-gutter max-w-container-max mx-auto">
-          {/* Left Side */}
-          <div className="flex-1 flex justify-start">
-            <Link href="/" className="font-hero-lg text-hero-lg font-bold text-primary dark:text-inverse-primary hidden md:block">
-              MindCheck
-            </Link>
-            <Link href="/" className="md:hidden text-primary flex items-center p-2 -ml-2">
-              <span className="material-symbols-outlined">arrow_back</span>
-            </Link>
+      <header className="w-full sticky top-0 z-50 bg-background/85 backdrop-blur-md border-b border-outline-variant/70">
+        <div className="flex justify-between items-center h-[68px] px-4 sm:px-gutter max-w-container-max mx-auto">
+          <Logo />
+          <Link href="/" className="min-h-11 inline-flex items-center text-[15px] text-on-surface-variant hover:text-ink transition-colors">
+            Back to home
+          </Link>
+        </div>
+      </header>
+
+      <main className="flex-grow w-full max-w-[880px] mx-auto px-4 sm:px-gutter py-10 md:py-14">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5 mb-8">
+          <div>
+            <p className="text-[14px] font-semibold text-primary">History</p>
+            <h1 className="font-display text-[40px] md:text-[48px] leading-[1.05] text-ink mt-1">Your check-ins</h1>
+            <p className="text-[15px] text-on-surface-variant mt-2">Saved on this browser only. Nobody else can see them.</p>
           </div>
-          
-          {/* Center */}
-          <div className="text-base md:text-section-heading md:font-section-heading font-semibold text-primary truncate shrink-0 text-center">
-            Screening History
-          </div>
-          
-          {/* Right Side */}
-          <div className="flex-1 flex justify-end items-center gap-2 md:gap-4">
-            {history.length > 0 && (
+          {history.length > 0 && (
+            <div className="flex items-center gap-2">
               <button
                 onClick={clearHistory}
-                className="text-error hover:opacity-80 transition-opacity font-caption-sm text-caption-sm flex items-center gap-1"
+                className="min-h-11 inline-flex items-center gap-2 px-4 rounded-full text-[14px] font-medium text-error hover:bg-error-container transition-colors cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[18px]">delete</span>
-                <span className="hidden md:inline">Clear</span>
+                <Trash size={16} /> Clear all
               </button>
-            )}
-            <Link href="/" className="p-2 md:px-4 md:py-2 bg-surface-container-high hover:bg-surface-container text-on-surface rounded font-caption-sm text-caption-sm transition-colors border border-outline-variant flex items-center gap-1">
-              <span className="hidden md:inline">Back to Home</span>
-              <span className="material-symbols-outlined text-[20px] md:hidden">home</span>
-            </Link>
-          </div>
+              <Link
+                href="/chat"
+                className="min-h-11 inline-flex items-center gap-2 px-5 rounded-full bg-primary text-white text-[15px] font-semibold hover:bg-primary-strong transition-colors"
+              >
+                <Plus size={16} /> New check-in
+              </Link>
+            </div>
+          )}
         </div>
-      </nav>
 
-      {/* Main Content */}
-      <main className="flex-grow px-gutter py-section-padding max-w-container-max mx-auto w-full">
         {!loaded ? (
-          /* Loading skeleton */
           <div className="flex justify-center items-center py-24">
             <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
           </div>
         ) : history.length === 0 ? (
-          /* Empty State */
-          <div className="flex flex-col items-center justify-center py-24 text-center" style={{ animation: "fadeSlideIn 0.5s ease-out" }}>
-            <span className="material-symbols-outlined text-outline-variant text-[64px] mb-4" data-icon="history">history</span>
-            <h2 className="font-section-heading text-section-heading text-on-surface mb-2">No History Yet</h2>
-            <p className="text-on-surface-variant mb-6 max-w-md">
-              Complete a screening and save your results to see them here. Your history is stored locally on this device.
+          <div
+            className="bg-white rounded-[32px] border border-outline-variant p-10 md:p-14 flex flex-col items-center text-center gap-3"
+            style={{ animation: "fadeSlideIn 0.5s ease-out" }}
+          >
+            <span className="w-14 h-14 rounded-2xl bg-calm text-primary-strong flex items-center justify-center mb-2">
+              <Bookmark size={22} />
+            </span>
+            <h2 className="font-display text-[30px] text-ink">Nothing saved yet</h2>
+            <p className="text-on-surface-variant max-w-sm text-pretty">
+              After a screening, tap &ldquo;Save&rdquo; on your result and it will show up here so you can look back over time.
             </p>
-            <Link href="/chat" className="bg-primary-container text-on-primary px-5 py-3 rounded hover:opacity-90 transition-opacity active:scale-95">
-              Start Screening
+            <Link
+              href="/chat"
+              className="mt-4 inline-flex items-center gap-2 h-[52px] px-7 rounded-full bg-primary text-white font-semibold hover:bg-primary-strong transition-colors"
+            >
+              Start screening <ArrowRight />
             </Link>
           </div>
         ) : (
-          /* History Table */
-          <div className="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden" style={{ animation: "fadeSlideIn 0.5s ease-out" }}>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-outline-variant bg-surface-container-low font-label-uppercase text-label-uppercase text-secondary">
-                    <th className="py-3 px-3 md:py-4 md:px-6 font-semibold hidden md:table-cell">#</th>
-                    <th className="py-3 px-3 md:py-4 md:px-6 font-semibold">Date</th>
-                    <th className="py-3 px-3 md:py-4 md:px-6 font-semibold">Score</th>
-                    <th className="py-3 px-3 md:py-4 md:px-6 font-semibold">Category</th>
-                    <th className="py-3 px-3 md:py-4 md:px-6 font-semibold hidden md:table-cell">Method</th>
-                    <th className="py-3 px-3 md:py-4 md:px-6 font-semibold text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="font-body-md text-body-md text-on-surface">
-                  {history.map((item, i) => {
-                    const badgeStyle = SEVERITY_BADGE_STYLES[item.severity.label] || SEVERITY_BADGE_STYLES.Moderate;
-                    return (
-                      <tr
-                        key={i}
-                        className="border-b border-outline-variant hover:bg-surface-container-low transition-colors"
-                        style={{ animation: `fadeSlideIn 0.4s ease-out ${i * 50}ms both` }}
-                      >
-                        <td className="py-3 px-3 md:py-4 md:px-6 text-on-surface-variant hidden md:table-cell">{i + 1}</td>
-                        <td className="py-3 px-3 md:py-4 md:px-6">
-                          {new Date(item.date).toLocaleDateString("en-US", {
-                            day: "numeric",
-                            month: "short",
-                            year: "numeric",
-                          })}
-                        </td>
-                        <td className="py-3 px-3 md:py-4 md:px-6 font-medium">{Math.round(item.total_score)}</td>
-                        <td className="py-3 px-3 md:py-4 md:px-6">
-                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${badgeStyle}`}>
-                            {item.severity.label}
-                          </span>
-                        </td>
-                        <td className="py-3 px-3 md:py-4 md:px-6 hidden md:table-cell">
-                          <span className={`text-xs ${item.fallback ? "text-[#F57C00]" : "text-primary"}`}>
-                            {item.fallback ? "Keyword" : "AI Model"}
-                          </span>
-                        </td>
-                        <td className="py-3 px-3 md:py-4 md:px-6 text-right">
-                          <Link
-                            className="text-primary hover:text-primary-container font-medium flex items-center justify-end gap-1"
-                            href={`/result?id=${i}`}
-                          >
-                            Detail <span className="material-symbols-outlined text-[18px]">chevron_right</span>
-                          </Link>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-            {/* Summary Footer */}
-            <div className="border-t border-outline-variant bg-surface-container-lowest px-3 py-3 md:px-6 md:py-4 flex items-center justify-between">
-              <div className="font-caption-sm text-caption-sm text-secondary">
-                {history.length} screening{history.length !== 1 ? "s" : ""} saved
-              </div>
-              <Link href="/chat" className="text-primary font-caption-sm text-caption-sm hover:underline flex items-center gap-1">
-                New Screening <span className="material-symbols-outlined text-[16px]">add</span>
-              </Link>
-            </div>
+          <div className="flex flex-col gap-4" style={{ animation: "fadeSlideIn 0.5s ease-out" }}>
+            {history.length >= 2 && <TrendCard history={history} />}
+
+            <ul className="flex flex-col gap-3">
+              {history.map((item, i) => {
+                const badgeStyle = SEVERITY_BADGE_STYLES[item.severity.label] || SEVERITY_BADGE_STYLES.Moderate;
+                const d = new Date(item.date);
+                return (
+                  <li key={item.date + i} style={{ animation: `fadeSlideIn 0.4s ease-out ${i * 50}ms both` }}>
+                    <Link
+                      href={`/result?id=${i}`}
+                      className="group grid grid-cols-[auto_1fr_auto] items-center gap-4 sm:gap-6 bg-white rounded-3xl border border-outline-variant px-5 py-4 sm:px-6 hover:border-field-border hover:shadow-[var(--shadow-soft)] transition"
+                    >
+                      <div className="w-14 text-center">
+                        <span className="block font-display text-[28px] leading-none text-ink">{d.getDate()}</span>
+                        <span className="block text-[12px] uppercase tracking-[0.08em] text-on-surface-variant mt-1">
+                          {d.toLocaleDateString("en-GB", { month: "short" })} {String(d.getFullYear()).slice(2)}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-3 flex-wrap min-w-0">
+                        <span className="font-display text-[26px] leading-none text-ink tabular-nums">
+                          {Math.round(item.total_score)}
+                          <span className="text-[14px] font-sans text-on-surface-variant">/24</span>
+                        </span>
+                        <span className={`inline-flex items-center px-3 py-1 rounded-full text-[13px] font-semibold ${badgeStyle}`}>
+                          {item.severity.label}
+                        </span>
+                        <span className="text-[13px] text-on-surface-variant">
+                          {d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })} ·{" "}
+                          {item.fallback ? "Keyword scoring" : "MPNet model"}
+                        </span>
+                      </div>
+                      <span className="inline-flex items-center gap-1 text-[14px] font-medium text-primary">
+                        <span className="hidden sm:inline">Details</span>
+                        <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         )}
       </main>
 
-      {/* Footer */}
-      <footer className="bg-surface-container-lowest dark:bg-background w-full py-section-padding border-t border-outline-variant mt-auto">
-        <div className="flex flex-col items-center text-center px-gutter max-w-container-max mx-auto">
-          <p className="font-caption-sm text-caption-sm text-on-surface-variant max-w-2xl">
-            MindCheck is not a replacement for professional medical diagnosis. Please contact a mental health professional if you are in an emergency.
-          </p>
-          <p className="font-caption-sm text-caption-sm text-on-surface-variant mt-2">© {new Date().getFullYear()} MindCheck. All rights reserved.</p>
-        </div>
-      </footer>
-
-      <style jsx global>{`
-        @keyframes fadeSlideIn {
-          from {
-            opacity: 0;
-            transform: translateY(16px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-      `}</style>
+      <SiteFooter />
     </>
+  );
+}
+
+/* Small trend line of total scores, oldest on the left. */
+function TrendCard({ history }: { history: ResultData[] }) {
+  const points = [...history].reverse().map((h) => Math.min(Math.max(h.total_score, 0), 24));
+  const w = 600;
+  const h = 120;
+  const pad = 10;
+  const x = (i: number) => pad + (i * (w - pad * 2)) / Math.max(points.length - 1, 1);
+  const y = (v: number) => pad + (1 - v / 24) * (h - pad * 2);
+  const path = points.map((v, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  const first = points[0];
+  const last = points[points.length - 1];
+  const delta = Math.round(last - first);
+
+  return (
+    <section className="bg-calm rounded-[28px] p-6 grid grid-cols-1 sm:grid-cols-[200px_1fr] gap-4 items-center">
+      <div>
+        <h2 className="font-display text-[22px] leading-tight text-ink">Over time</h2>
+        <p className="text-[14px] text-on-surface-variant mt-1">
+          {delta === 0
+            ? "About the same as your first check-in."
+            : delta < 0
+            ? `${Math.abs(delta)} points lower than your first check-in.`
+            : `${delta} points higher than your first check-in.`}
+        </p>
+      </div>
+      <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-[110px]" role="img" aria-label={`Total scores over time: ${points.map((p) => Math.round(p)).join(", ")}`}>
+        {[0, 12, 24].map((v) => (
+          <line key={v} x1={pad} x2={w - pad} y1={y(v)} y2={y(v)} stroke="#cbe0db" strokeDasharray="3 5" />
+        ))}
+        <path d={path} fill="none" stroke="#1c736b" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+        {points.map((v, i) => (
+          <circle key={i} cx={x(i)} cy={y(v)} r="4.5" fill="#fff" stroke="#1c736b" strokeWidth="2" />
+        ))}
+      </svg>
+    </section>
   );
 }

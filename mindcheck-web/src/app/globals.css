@@ -1,58 +1,88 @@
 @import "tailwindcss";
 
+/* The redesign is light-only: dark: classes apply only under an explicit .dark class. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
-  --color-surface-container: #f0ecf6;
-  --color-surface-bright: #fcf8ff;
-  --color-on-primary-fixed-variant: #3f35a3;
-  --color-inverse-primary: #c5c0ff;
-  --color-on-background: #1c1b22;
-  --color-tertiary-fixed-dim: #ffb77d;
-  --color-on-primary-fixed: #140067;
-  --color-primary: #3b309e;
-  --color-primary-fixed: #e3dfff;
-  --color-tertiary: #683500;
-  --color-surface-variant: #e5e1eb;
-  --color-on-secondary-fixed: #191a2a;
-  --color-on-tertiary-fixed: #2f1500;
+  --color-surface-container: #e8efed;
+  --color-surface-bright: #fafcfb;
+  --color-on-primary-fixed-variant: #145750;
+  --color-inverse-primary: #8ccbc1;
+  --color-on-background: #1c2b30;
+  --color-tertiary-fixed-dim: #c3ddd7;
+  --color-on-primary-fixed: #0b302c;
+  --color-primary: #1c736b;
+  --color-primary-fixed: #ddefeb;
+  --color-tertiary: #3e6b63;
+  --color-surface-variant: #e2efec;
+  --color-on-secondary-fixed: #1c2b30;
+  --color-on-tertiary-fixed: #10241f;
   --color-on-error: #ffffff;
-  --color-on-tertiary-container: #ffc69a;
-  --color-error: #ba1a1a;
-  --color-surface-container-low: #f6f2fc;
-  --color-surface-container-highest: #e5e1eb;
+  --color-on-tertiary-container: #1c2b30;
+  --color-error: #ab413a;
+  --color-surface-container-low: #eef4f2;
+  --color-surface-container-highest: #d6e4e0;
   --color-on-secondary: #ffffff;
-  --color-on-tertiary-fixed-variant: #6e3900;
-  --color-tertiary-fixed: #ffdcc3;
+  --color-on-tertiary-fixed-variant: #2e4f49;
+  --color-tertiary-fixed: #dcebe7;
   --color-surface-container-lowest: #ffffff;
-  --color-outline: #787584;
-  --color-error-container: #ffdad6;
-  --color-outline-variant: #c8c4d5;
+  --color-outline: #5e6f74;
+  --color-error-container: #f6dfdb;
+  --color-outline-variant: #dce5e3;
   --color-on-tertiary: #ffffff;
-  --color-secondary: #5c5d6f;
-  --color-on-error-container: #93000a;
-  --color-surface-dim: #dcd8e2;
-  --color-on-secondary-container: #616174;
-  --color-surface-tint: #584fbc;
-  --color-surface-container-high: #ebe6f0;
-  --color-background: #fcf8ff;
-  --color-tertiary-container: #8a4900;
-  --color-primary-container: #534ab7;
-  --color-surface: #fcf8ff;
-  --color-on-secondary-fixed-variant: #454557;
-  --color-secondary-container: #dfdef4;
-  --color-on-surface-variant: #474553;
-  --color-on-surface: #1c1b22;
-  --color-inverse-surface: #312f37;
-  --color-secondary-fixed-dim: #c5c5da;
-  --color-on-primary-container: #d1ccff;
+  --color-secondary: #55666a;
+  --color-on-error-container: #7a2622;
+  --color-surface-dim: #e3eae8;
+  --color-on-secondary-container: #3b4b4f;
+  --color-surface-tint: #1c736b;
+  --color-surface-container-high: #e2efec;
+  --color-background: #f4f7f6;
+  --color-tertiary-container: #cfe7e1;
+  --color-primary-container: #1c736b;
+  --color-surface: #f4f7f6;
+  --color-on-secondary-fixed-variant: #3b4b4f;
+  --color-secondary-container: #e2efec;
+  --color-on-surface-variant: #4e5f63;
+  --color-on-surface: #1c2b30;
+  --color-inverse-surface: #1c2b30;
+  --color-secondary-fixed-dim: #cbe0db;
+  --color-on-primary-container: #ffffff;
   --color-on-primary: #ffffff;
-  --color-primary-fixed-dim: #c5c0ff;
-  --color-inverse-on-surface: #f3eff9;
-  --color-secondary-fixed: #e1e0f6;
+  --color-primary-fixed-dim: #9fcfc6;
+  --color-inverse-on-surface: #f4f7f6;
+  --color-secondary-fixed: #e2efec;
+
+
+  /* MindCheck palette: teal for trust + recovery, warm amber for hope (used sparingly) */
+  --color-calm: #e2efec;        /* soft section and card fill */
+  --color-calm-deep: #cbe0db;
+  --color-bubble: #cfe7e1;      /* the user's chat bubbles */
+  --color-bubble-deep: #a9d3c9;
+  --color-tint: #e6f2ef;        /* selected states, icon chips */
+  --color-muted-surface: #edf3f1;
+  --color-accent: #e9a93a;
+  --color-accent-soft: #fbefd6;
+  --color-ink: #1c2b30;
+  --color-primary-strong: #145750; /* teal for small text on calm, hover (6.4:1) */
+  --color-field-border: #7a8b90;   /* input borders, 3.5:1 on white */
+  --color-warn-text: #855600;
+  --color-warn-bg: #fbefd6;
+  --color-sev-minimal: #276e50;
+  --color-sev-mild: #855600;
+  --color-sev-moderate: #a0481a;
+  --color-sev-modsevere: #a83434;
+  --color-sev-severe: #8e2c2c;
+  /* brighter fills for bars, dots and the scale (always shown next to a number or label) */
+  --color-bar-minimal: #3a9a73;
+  --color-bar-mild: #e2a336;
+  --color-bar-moderate: #dc7a3c;
+  --color-bar-modsevere: #cc4d4d;
+  --color-bar-severe: #9e3333;
 
   --spacing-gutter: 24px;
   --spacing-stack-lg: 40px;
   --spacing-stack-sm: 8px;
-  --spacing-container-max: 1100px;
+  --spacing-container-max: 1140px;
   --spacing-stack-md: 16px;
   --spacing-section-padding: 32px;
 
@@ -84,15 +114,70 @@
   --text-label-uppercase--letter-spacing: 0.05em;
   --text-label-uppercase--font-weight: 600;
 
-  --font-caption-sm: Inter, sans-serif;
-  --font-hero-lg: Inter, sans-serif;
-  --font-body-md: Inter, sans-serif;
-  --font-section-heading: Inter, sans-serif;
-  --font-hero-lg-mobile: Inter, sans-serif;
-  --font-label-uppercase: Inter, sans-serif;
+  --font-caption-sm: var(--font-jakarta), sans-serif;
+  --font-hero-lg: var(--font-jakarta), sans-serif;
+  --font-body-md: var(--font-jakarta), sans-serif;
+  --font-section-heading: var(--font-jakarta), sans-serif;
+  --font-hero-lg-mobile: var(--font-jakarta), sans-serif;
+  --font-label-uppercase: var(--font-jakarta), sans-serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+
+  --shadow-soft: 0 1px 2px rgba(28, 43, 48, 0.04), 0 10px 30px -14px rgba(28, 43, 48, 0.14);
+  --shadow-lift: 0 2px 4px rgba(28, 43, 48, 0.04), 0 24px 48px -20px rgba(20, 70, 64, 0.3);
 }
 
 body {
   background-color: var(--color-background);
   color: var(--color-on-background);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+::selection {
+  background-color: var(--color-bubble);
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Visible focus ring for controls. Text fields draw their own ring (focus:ring-*). */
+:where(a, button, summary, [role="button"], input[type="checkbox"], input[type="radio"]):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Display serif: soft, slightly warm optical size for large headings. */
+.font-display {
+  font-variation-settings: "SOFT" 100, "opsz" 96;
+  letter-spacing: -0.02em;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.text-pretty {
+  text-wrap: pretty;
+}
+
+/* faint paper grain so large cream areas don't feel flat */
+.paper {
+  background-image: radial-gradient(rgba(28, 115, 107, 0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Logo } from "@/components/brand";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -47,77 +48,74 @@ export default function TeamLoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-surface-container-lowest">
-      <header className="bg-surface border-b border-outline-variant w-full sticky top-0 z-50">
-        <div className="flex justify-between items-center h-16 px-gutter max-w-container-max mx-auto">
-          <Link href="/" className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-primary text-2xl">psychology</span>
-            <span className="text-xl font-bold text-primary">MindCheck</span>
-          </Link>
-          <Link href="/" className="text-sm text-on-surface-variant hover:text-primary">
-            Back to Public Screening
+    <div className="min-h-screen flex flex-col bg-background">
+      <header className="bg-background/85 backdrop-blur-md border-b border-outline-variant/70 w-full sticky top-0 z-50">
+        <div className="flex justify-between items-center h-[68px] px-4 sm:px-gutter max-w-container-max mx-auto">
+          <Logo />
+          <Link href="/" className="min-h-11 inline-flex items-center text-[15px] text-on-surface hover:text-primary transition-colors">
+            Back to screening
           </Link>
         </div>
       </header>
 
-      <main className="flex-grow flex items-center justify-center px-gutter py-12">
-        <div className="w-full max-w-md bg-surface border border-outline-variant rounded-xl p-6 md:p-8 shadow-sm">
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center">
-              <span className="material-symbols-outlined text-on-primary text-[20px]">shield_person</span>
-            </div>
-            <div>
-              <h1 className="font-section-heading text-section-heading font-semibold text-on-surface">
-                Team Portal Login
-              </h1>
-              <p className="font-caption-sm text-caption-sm text-on-surface-variant">
-                IT / ComSec, Clinical Psychology, and ML Engineering
-              </p>
-            </div>
+      <main className="flex-grow flex items-start md:items-center justify-center px-gutter py-12">
+        <div className="w-full max-w-md bg-white rounded-[32px] border border-outline-variant shadow-[var(--shadow-soft)] p-6 sm:p-10 flex flex-col gap-6">
+          <div>
+            <p className="text-[14px] font-semibold text-primary">Team portal</p>
+            <h1 className="font-display text-[40px] leading-[1.05] text-ink mt-1">Sign in</h1>
+            <p className="text-[15px] text-on-surface-variant mt-1">
+              For IT / ComSec, clinical psychology and ML engineering staff.
+            </p>
           </div>
 
           {error && (
-            <div className="mb-4 p-3 rounded border border-red-200 bg-red-50 text-red-700 text-sm">
+            <div id="login-error" role="alert" className="p-3 rounded-xl bg-error-container text-on-error-container text-[14px]">
               {error}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div>
-              <label className="block text-sm font-medium text-on-surface mb-1">Email</label>
+              <label htmlFor="email" className="block text-[14px] font-semibold text-on-surface mb-1.5">Email</label>
               <input
+                id="email"
                 type="email"
                 required
+                autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@mindcheck.app"
-                className="w-full h-11 px-3 rounded border border-outline-variant bg-surface-container-lowest text-on-surface focus:outline-none focus:border-primary"
+                aria-describedby={error ? "login-error" : undefined}
+                className="w-full h-12 px-4 rounded-2xl border border-field-border bg-white text-[16px] text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary-fixed-dim"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-on-surface mb-1">Password</label>
+              <label htmlFor="password" className="block text-[14px] font-semibold text-on-surface mb-1.5">Password</label>
               <input
+                id="password"
                 type="password"
                 required
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
-                className="w-full h-11 px-3 rounded border border-outline-variant bg-surface-container-lowest text-on-surface focus:outline-none focus:border-primary"
+                aria-describedby={error ? "login-error" : undefined}
+                className="w-full h-12 px-4 rounded-2xl border border-field-border bg-white text-[16px] text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary-fixed-dim"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full h-11 bg-primary-container text-on-primary rounded font-medium hover:opacity-90 disabled:opacity-50 transition-opacity"
+              className="w-full h-[52px] mt-2 cursor-pointer bg-primary text-white rounded-full font-semibold hover:bg-primary-strong disabled:opacity-50 disabled:cursor-wait transition-colors"
             >
-              {loading ? "Signing in..." : "Sign In"}
+              {loading ? "Signing in..." : "Sign in"}
             </button>
           </form>
 
-          <div className="mt-6 pt-4 border-t border-outline-variant text-xs text-on-surface-variant space-y-1">
-            <p>Public users do not need an account to take a screening.</p>
-            <p>Team accounts are provisioned exclusively by the IT / ComSec administrator.</p>
+          <div className="bg-background rounded-2xl p-4 text-[14px] text-on-surface-variant leading-relaxed space-y-1">
+            <p>Public users don&apos;t need an account to take a screening.</p>
+            <p>Team accounts are created by the IT / ComSec administrator.</p>
           </div>
         </div>
       </main>
