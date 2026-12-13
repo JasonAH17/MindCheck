@@ -25,13 +25,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${jakarta.variable} ${fraunces.variable}`}>
-      <head>
-        <link
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL,GRAD,opsz@100..700,0..1,-50..200,20..48&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    <html lang="en" data-scroll-behavior="smooth" className={`${jakarta.variable} ${fraunces.variable}`}>
       <body className={`${jakarta.className} min-h-screen flex flex-col font-body-md text-body-md antialiased`}>
         {children}
       </body>
