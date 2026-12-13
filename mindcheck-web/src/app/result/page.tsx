@@ -23,6 +23,9 @@ type ResultData = {
   itemShortNames: string[];
   date: string;
   fallback?: boolean;
+  language_warning?: string | null;
+  safety_flag_triggered?: boolean;
+  session_code?: string;
 };
 
 const SEVERITY_STYLES: Record<string, { bg: string; text: string; border: string }> = {
@@ -157,6 +160,21 @@ function ResultContent() {
                 <div className="flex items-center gap-2 text-[#F57C00] bg-orange-50 border border-orange-200 rounded p-3 mt-2">
                   <span className="material-symbols-outlined text-[18px]" data-icon="warning">warning</span>
                   <span className="font-caption-sm text-caption-sm">Scored using keyword matching (model server unavailable)</span>
+                </div>
+              )}
+              {result.language_warning && (
+                <div className="flex items-start gap-2 text-amber-800 bg-amber-50 border border-amber-200 rounded p-3 mt-2">
+                  <span className="material-symbols-outlined text-[18px] mt-0.5 shrink-0">translate</span>
+                  <span className="font-caption-sm text-caption-sm">{result.language_warning}</span>
+                </div>
+              )}
+              {result.safety_flag_triggered && (
+                <div className="flex items-start gap-2 text-red-800 bg-red-50 border border-red-300 rounded p-4 mt-2">
+                  <span className="material-symbols-outlined text-[20px] mt-0.5 shrink-0">emergency</span>
+                  <div className="text-xs space-y-1">
+                    <p className="font-semibold">Immediate Support Resources</p>
+                    <p>If you are having thoughts of self-harm or feel unsafe, please reach out right away to a trusted person, local emergency services (119 / 112 in Indonesia), or a mental health professional.</p>
+                  </div>
                 </div>
               )}
               <p className="text-on-surface-variant text-xs opacity-60">

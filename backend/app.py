@@ -13,6 +13,7 @@ import re
 import numpy as np
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from transformers import AutoTokenizer, AutoModel
@@ -304,6 +305,62 @@ print("✅ Model loaded successfully!")
 
 NV_SCALER = load_nv_scaler()
 
+# ═══════════════════════════════════════════════════════════════════════════════
+# 5B. LAYER 3: LOCAL MPNET SEMANTIC RELEVANCE (OUT-OF-TOPIC DETECTION)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+RELEVANCE_ANCHORS = [
+    "interest pleasure hobbies daily activities enjoyment boredom motivation hobi aktivitas minat bosan",
+    "mood feeling down depressed hopeless sad happy calm emotional mental health perasaan sedih senang murung stres",
+    "sleep insomnia trouble falling asleep staying asleep waking up nightmares rest tidur begadang mimpi buruk istirahat",
+    "energy level tired exhausted fatigue drained physical stamina active lelah capek energi lemas tenaga",
+    "eating habits appetite hungry overeating skipping meals food weight makan nafsu makan lapar kenyang diet",
+    "feeling about myself self-worth failure guilt proud confident family percaya diri gagal kecewa keluarga bersalah",
+    "focus concentration attention mind wandering reading studying work fokus konsentrasi pikiran belajar kerja bingung",
+    "moving speaking slowly restless fidgeting psychomotor calm behavior gelisah tenang lambat bicara gerak cemas",
+    "personal feelings emotions stress anxiety wellbeing daily life mental state kondisi mental suasana hati keseharian",
+]
+
+OFF_TOPIC_ITEM_THRESHOLD = 0.22
+OFF_TOPIC_AVG_THRESHOLD = 0.26
+OFF_TOPIC_MAX_BAD_ITEMS = 3
+
+
+def _mean_pool_embed(texts: list[str]) -> torch.Tensor:
+    batch = tokenizer(
+        texts,
+        padding=True,
+        truncation=True,
+        max_length=128,
+        return_tensors="pt",
+    )
+    batch = {k: v.to(DEVICE) for k, v in batch.items()}
+    with torch.no_grad():
+        out = model.encoder(**batch).last_hidden_state
+        mask = batch["attention_mask"].unsqueeze(-1).float()
+        pooled = (out * mask).sum(dim=1) / mask.sum(dim=1).clamp(min=1e-9)
+        return F.normalize(pooled, p=2, dim=-1)
+
+
+ANCHOR_EMBEDDINGS = _mean_pool_embed(RELEVANCE_ANCHORS)
+
+
+def check_semantic_relevance(answers: list[str]) -> dict:
+    """Compare each answer against PHQ-8 mental-health anchors using local MPNet."""
+    ans_emb = _mean_pool_embed(answers)  # (N, 768)
+    sim_matrix = ans_emb @ ANCHOR_EMBEDDINGS.T  # (N, 9)
+    max_sims = sim_matrix.max(dim=1).values.cpu().tolist()
+    scores = [round(float(s), 3) for s in max_sims]
+    avg_rel = round(sum(scores) / max(len(scores), 1), 3)
+    off_topic_indices = [i for i, s in enumerate(scores) if s < OFF_TOPIC_ITEM_THRESHOLD]
+    is_off_topic = (avg_rel < OFF_TOPIC_AVG_THRESHOLD) or (len(off_topic_indices) >= OFF_TOPIC_MAX_BAD_ITEMS)
+    return {
+        "is_off_topic": is_off_topic,
+        "avg_relevance": avg_rel,
+        "relevance_scores": scores,
+        "off_topic_indices": off_topic_indices,
+    }
+
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # 6. FLASK APP
@@ -345,8 +402,37 @@ def predict():
     data = request.get_json(force=True)
     answers = data.get("answers", [])
 
-    if len(answers) != 8:
-        return jsonify({"error": "Exactly 8 answers required"}), 400
+    if not isinstance(answers, list) or len(answers) != 8:
+        return jsonify({"status": "invalid_request", "error": "Exactly 8 answers required"}), 400
+
+    clean_answers = []
+    for a in answers:
+        if not isinstance(a, str) or not a.strip():
+            return jsonify({"status": "insufficient_input", "error": "All 8 answers must be non-empty text."}), 422
+        text = a.strip()[:2000]
+        alpha_only = re.sub(r"[^a-zA-Z]", "", text)
+        words = [w for w in re.findall(r"[a-zA-Z]+", text) if len(w) >= 2 or w.lower() == "i"]
+        if len(words) < 3 or len(alpha_only) < 12:
+            return jsonify({
+                "status": "insufficient_input",
+                "error": "Each answer must contain at least 3 meaningful words (abstention triggered).",
+            }), 422
+        clean_answers.append(text)
+    answers = clean_answers
+
+    # Layer 3: Local MPNet semantic relevance check (out-of-topic abstention)
+    relevance = check_semantic_relevance(answers)
+    if relevance["is_off_topic"]:
+        return jsonify({
+            "status": "off_topic",
+            "error": (
+                "Your responses do not seem to relate to the mental health screening questions "
+                "(semantic relevance check failed). Please answer based on your mood, sleep, energy, and daily life."
+            ),
+            "off_topic_indices": relevance["off_topic_indices"],
+            "relevance_scores": relevance["relevance_scores"],
+            "avg_relevance": relevance["avg_relevance"],
+        }), 422
 
     # Combine all answers into one transcript (DAIC-WOZ style)
     transcript = " ".join(answers)
@@ -385,6 +471,11 @@ def predict():
         "negative_words": detected_neg,
         "positive_words": detected_pos,
         "item_names": PHQ_ITEM_NAMES,
+        "nv_scaler_loaded": NV_SCALER is not None,
+        "semantic_relevance": {
+            "avg_relevance": relevance["avg_relevance"],
+            "scores": relevance["relevance_scores"],
+        },
     })
 
 
