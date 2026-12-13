@@ -58,7 +58,7 @@ MODEL_NAME = "sentence-transformers/all-mpnet-base-v2"
 MAX_LEN = 512
 HEAD_TOKENS = 256
 TAIL_TOKENS = 256
-NV_SIZE = 18
+NV_SIZE = 23
 N_TARGETS = 8   # PHQ-8 items
 N_OUTPUTS = 9   # 8 items + PHQ8_Score total
 DEVICE = "cpu"  # keep on CPU for serving
@@ -74,12 +74,13 @@ PHQ_ITEM_NAMES = [
     "Psychomotor",
 ]
 
-# Feature order the model was trained on (ALL_EXTRA_COLS, notebook cell 94)
+# Feature order the model was trained on (ALL_EXTRA_COLS, MindCheck_v1.2.0.ipynb cell 43/96)
 NV_COLUMNS = [
     "nv_laugh", "nv_sigh", "nv_cough", "nv_breath", "nv_sniff", "nv_groan",
     "nv_pause", "nv_um", "nv_uh", "nv_total", "filler_count",
     "word_count", "utterance_count", "avg_utt_len", "response_brevity",
     "neg_ratio", "pos_ratio", "sentiment_gap",
+    "ttr", "fp_ratio", "hedge_ratio", "neg_affect_ratio", "negation_density",
 ]
 NONVERBAL_TAGS = ["laugh", "sigh", "cough", "breath", "sniff", "groan", "pause", "um", "uh"]
 
@@ -89,6 +90,24 @@ TRAIN_NEGATIVE_WORDS = {"hopeless", "worthless", "empty", "tired", "sad", "lonel
 TRAIN_POSITIVE_WORDS = {"happy", "good", "fine", "great", "better", "enjoy",
                         "love", "hope", "okay", "well", "improving"}
 TRAIN_FILLER_PATTERN = re.compile(r"\b(um|uh|uhm|hmm|hm)\b")
+
+# Word lists for the linguistic features (MindCheck_v1.2.0.ipynb cell 40)
+FP_SINGULAR = {"i", "me", "my", "myself", "mine"}
+FP_PLURAL = {"we", "us", "our", "ourselves", "ours"}
+HEDGE_WORDS = {"maybe", "perhaps", "probably", "possibly", "might", "could",
+               "sometimes", "often", "usually", "generally", "kind", "sort",
+               "guess", "think", "suppose", "seem", "appear", "feel"}
+NEG_AFFECT_PREFIXES = {
+    "hopeless", "worthless", "empty", "tired", "sad", "lonely", "fail", "useless",
+    "burden", "numb", "anxious", "hate", "depressed", "miserable", "awful", "terrible",
+    "horrible", "dread", "fear", "scared", "worried", "stress", "stressed", "angry",
+    "frustrat", "disappoint", "guilt", "shame", "regret", "pain", "hurt", "suffer",
+    "struggle", "bad", "worse", "worst", "dark", "lost", "broken", "stuck",
+    "alone", "isolat", "cry", "crying", "cried", "tear", "sob", "weep",
+    "insomnia", "sleepless", "exhaust", "fatigue", "weak", "pointless", "meaningless",
+}
+NEGATION_WORDS = {"not", "no", "never", "nothing", "nobody", "nowhere",
+                  "neither", "nor", "without", "hardly", "barely", "scarcely"}
 
 # Wider lists, only used for the words shown back to the user in the UI
 NEGATIVE_WORDS = {
@@ -116,14 +135,17 @@ FILLER_PATTERN = re.compile(r"\b(um|uh|uhm|hmm|hm|erm|er|ah|like|you know)\b", r
 
 class MPNetMultiOutputRegressor(nn.Module):
     """
-    MPNet encoder + MLP head (matches `MultiOutputTransformer` in
-    DAIC_WOZ_REG.ipynb, which produced model.pt).
+    MPNet encoder + attention pooling + MLP head (matches
+    `MultiOutputTransformer` in MindCheck_v1.2.0.ipynb cell 167, which
+    produced model.pt v2.0.0).
 
     Architecture:
-        Encoder   → last_hidden_state[:, 0]  (B, 768)   CLS pooling
-        Concat    → [cls, nv]                 (B, 768 + NV_SIZE)
-        Head      → Linear 256 → LayerNorm → GELU → Dropout
-                    → Linear 64 → GELU → Linear N_OUTPUTS
+        Encoder   → last_hidden_state            (B, L, 768)
+        Pooling   → softmax(token_attn(h)) · h   (B, 768)   attention pooling
+        Concat    → [pooled, nv]                 (B, 768 + NV_SIZE)
+        Head      → Linear 512 → LayerNorm → GELU → Dropout
+                    → Linear 256 → LayerNorm → GELU → Dropout
+                    → Linear N_OUTPUTS
     Outputs: PHQ8_1..PHQ8_8 (0-3 each) + PHQ8_Score (0-24).
     """
 
@@ -133,19 +155,26 @@ class MPNetMultiOutputRegressor(nn.Module):
         self.encoder = AutoModel.from_pretrained(model_name)
         hidden = self.encoder.config.hidden_size  # 768
         self.dropout = nn.Dropout(dropout)
+        self.token_attn = nn.Linear(hidden, 1)
         self.head = nn.Sequential(
-            nn.Linear(hidden + nv_size, 256),
-            nn.LayerNorm(256),
+            nn.Linear(hidden + nv_size, 512),
+            nn.LayerNorm(512),
             nn.GELU(),
             nn.Dropout(dropout),
-            nn.Linear(256, 64),
+            nn.Linear(512, 256),
+            nn.LayerNorm(256),
             nn.GELU(),
-            nn.Linear(64, n_outputs),
+            nn.Dropout(dropout / 2),
+            nn.Linear(256, n_outputs),
         )
 
     def forward(self, input_ids, attention_mask, nv_features):
         out = self.encoder(input_ids=input_ids, attention_mask=attention_mask)
-        pooled = self.dropout(out.last_hidden_state[:, 0, :])  # CLS
+        hidden = out.last_hidden_state                              # (B, L, H)
+        scores = self.token_attn(hidden).squeeze(-1)                # (B, L)
+        scores = scores.masked_fill(attention_mask == 0, -1e9)
+        weights = torch.softmax(scores, dim=1).unsqueeze(-1)        # (B, L, 1)
+        pooled = self.dropout((hidden * weights).sum(dim=1))        # (B, H)
         x = torch.cat([pooled, nv_features], dim=-1)
         return self.head(x)  # (B, N_OUTPUTS)
 
@@ -187,7 +216,7 @@ def tokenize_head_tail(text, tokenizer, max_len=MAX_LEN,
 
 def extract_nv_features(answers: list[str]) -> np.ndarray:
     """
-    Build the 18 raw extra features exactly as the notebook did, treating each
+    Build the 23 raw extra features exactly as the notebook did, treating each
     answer as one participant utterance:
 
         nv_* / nv_total  count of <tag> markers (cell 24; typed text has none)
@@ -198,6 +227,8 @@ def extract_nv_features(answers: list[str]) -> np.ndarray:
         response_brevity utterance_count < 50                 (cell 37)
         neg/pos_ratio,   on the cleaned + lemmatized text      (cells 33, 38)
         sentiment_gap
+        ttr, fp_ratio,   on the raw lowercased text            (cell 40)
+        hedge_ratio, neg_affect_ratio, negation_density
     """
     utterances = [str(a) for a in answers if str(a).strip()]
     raw = " ".join(utterances)
@@ -221,6 +252,11 @@ def extract_nv_features(answers: list[str]) -> np.ndarray:
     pos = len(lex_words & TRAIN_POSITIVE_WORDS)
     total = len(lex_words) + 1
 
+    tokens = raw.lower().split()
+    n_tok = len(tokens)
+    fp_sing = sum(1 for t in tokens if t in FP_SINGULAR)
+    fp_plur = sum(1 for t in tokens if t in FP_PLURAL)
+
     feats = {
         **nv,
         "nv_total": nv_total,
@@ -232,6 +268,13 @@ def extract_nv_features(answers: list[str]) -> np.ndarray:
         "neg_ratio": neg / total,
         "pos_ratio": pos / total,
         "sentiment_gap": (neg - pos) / total,
+        "ttr": len(set(tokens)) / n_tok if n_tok else 0.0,
+        "fp_ratio": fp_sing / (fp_sing + fp_plur + 1) if n_tok else 0.0,
+        "hedge_ratio": sum(1 for t in tokens if t in HEDGE_WORDS) / n_tok if n_tok else 0.0,
+        "neg_affect_ratio": (sum(1 for t in tokens
+                                 if any(t.startswith(n) for n in NEG_AFFECT_PREFIXES)) / n_tok
+                             if n_tok else 0.0),
+        "negation_density": sum(1 for t in tokens if t in NEGATION_WORDS) / n_tok if n_tok else 0.0,
     }
     return np.array([feats[c] for c in NV_COLUMNS], dtype=np.float32)
 
