@@ -133,23 +133,24 @@ function ResultContent() {
     <>
       {/* TopNavBar */}
       <header className="bg-surface border-b border-outline-variant w-full top-0 sticky z-50">
-        <div className="flex justify-between items-center h-16 px-gutter max-w-container-max mx-auto">
-          <Link href="/" className="flex items-center">
+        <div className="flex justify-between items-center h-16 px-4 sm:px-gutter max-w-container-max mx-auto gap-2">
+          <Link href="/" className="flex items-center shrink-0">
             <MindCheckLogo
-              size={32}
-              wordmarkClassName="text-lg md:text-hero-lg md:font-hero-lg font-bold text-primary"
+              size={30}
+              wordmarkClassName="text-base sm:text-lg md:text-hero-lg md:font-hero-lg font-bold text-primary"
             />
           </Link>
           <div className="font-section-heading text-section-heading hidden md:block">Screening Results</div>
-          <Link href="/chat" className="text-sm px-3 py-2 md:px-[20px] md:py-[12px] bg-transparent border border-primary text-primary rounded hover:bg-surface-container transition-colors">
-            Restart Screening
+          <Link href="/chat" className="text-xs sm:text-sm px-3 py-2 md:px-[20px] md:py-[12px] bg-transparent border border-primary text-primary rounded hover:bg-surface-container transition-colors whitespace-nowrap">
+            <span className="sm:hidden">Restart</span>
+            <span className="hidden sm:inline">Restart Screening</span>
           </Link>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="flex-grow w-full max-w-container-max mx-auto px-gutter py-section-padding">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-gutter">
+      <main className="flex-grow w-full max-w-container-max mx-auto px-4 sm:px-gutter py-6 md:py-section-padding">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-gutter">
           {/* Left Column: Core Results */}
           <div className="md:col-span-7 flex flex-col gap-stack-lg">
             {/* Score Section */}
@@ -166,7 +167,9 @@ function ResultContent() {
                   {result.severity.label}
                 </div>
               </div>
-              <p className="text-on-surface-variant max-w-md">{result.severity.description}</p>
+              <p className="text-on-surface-variant max-w-md">
+                {result.severity.description.replace(/\s*[—–]\s*/g, ". ")}
+              </p>
               {result.fallback && (
                 <div className="bg-surface-container-low border-l-2 border-primary rounded-r px-3.5 py-2.5 mt-2">
                   <span className="text-xs text-on-surface-variant">Scored using local keyword matching while the model server is unavailable.</span>
@@ -287,17 +290,17 @@ function ResultContent() {
 
             {/* Action Buttons */}
             <div
-              className="flex flex-col sm:flex-row gap-4 mt-auto"
+              className="flex flex-col sm:flex-row gap-3 sm:gap-4 mt-auto"
               style={{ animation: "fadeSlideIn 0.5s ease-out 0.4s both" }}
             >
               <button
                 onClick={handleSave}
-                className="flex-1 px-[20px] py-[12px] bg-transparent border border-primary text-primary rounded hover:bg-surface-container transition-all duration-200 text-center justify-center flex items-center gap-2 active:scale-95"
+                className="flex-1 min-h-[46px] px-[20px] py-[12px] bg-transparent border border-primary text-primary rounded hover:bg-surface-container transition-all duration-200 text-center justify-center flex items-center gap-2 active:scale-95"
               >
                 <span className="material-symbols-outlined text-[20px]" data-icon="download">download</span>
                 Save Results
               </button>
-              <Link href="/history" className="flex-1 px-[20px] py-[12px] bg-primary text-on-primary rounded hover:opacity-90 transition-all duration-200 text-center justify-center flex items-center active:scale-95">
+              <Link href="/history" className="flex-1 min-h-[46px] px-[20px] py-[12px] bg-primary text-on-primary rounded hover:opacity-90 transition-all duration-200 text-center justify-center flex items-center active:scale-95">
                 View History
               </Link>
             </div>

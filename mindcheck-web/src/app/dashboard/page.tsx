@@ -323,22 +323,22 @@ export default function DashboardPage() {
     <div className="min-h-screen flex flex-col bg-surface-container-lowest">
       {/* Top Navbar */}
       <header className="bg-surface border-b border-outline-variant sticky top-0 z-50">
-        <div className="max-w-container-max mx-auto px-gutter h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <Link href="/" className="flex items-center">
-              <MindCheckLogo size={30} wordmarkClassName="font-bold text-primary text-lg" />
+        <div className="max-w-container-max mx-auto px-4 sm:px-gutter h-16 flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <Link href="/" className="flex items-center shrink-0">
+              <MindCheckLogo size={28} wordmarkClassName="font-bold text-primary text-base sm:text-lg" />
             </Link>
-            <span className="text-xs px-2.5 py-1 rounded-full bg-primary-container text-on-primary font-medium">
+            <span className="text-[11px] sm:text-xs px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-primary-container text-on-primary font-medium truncate">
               {ROLE_LABELS[profile.role]}
             </span>
           </div>
-          <div className="flex items-center gap-4 text-sm">
-            <span className="hidden sm:inline text-on-surface-variant">
+          <div className="flex items-center gap-3 text-xs sm:text-sm shrink-0">
+            <span className="hidden md:inline text-on-surface-variant">
               {profile.full_name} ({profile.email})
             </span>
             <button
               onClick={handleSignOut}
-              className="px-3 py-1.5 rounded border border-outline-variant text-on-surface hover:bg-surface-container transition-colors"
+              className="px-3 py-1.5 min-h-[38px] rounded border border-outline-variant text-on-surface hover:bg-surface-container transition-colors"
             >
               Sign Out
             </button>
@@ -346,7 +346,7 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      <main className="flex-grow max-w-container-max mx-auto w-full px-gutter py-8 space-y-6">
+      <main className="flex-grow max-w-container-max mx-auto w-full px-4 sm:px-gutter py-6 md:py-8 space-y-6">
         {/* ======================== IT / COMSEC ADMIN ======================== */}
         {profile.role === "it_admin" && (
           <>
@@ -357,12 +357,12 @@ export default function DashboardPage() {
                   Manage expert team access, inspect non-PII system telemetry, and review security audit logs.
                 </p>
               </div>
-              <div className="flex gap-2">
+              <div className="flex gap-2 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
                 {(["users", "telemetry", "audit"] as const).map((tab) => (
                   <button
                     key={tab}
                     onClick={() => setAdminTab(tab)}
-                    className={`px-4 py-2 rounded text-sm font-medium border transition-colors ${
+                    className={`px-3.5 sm:px-4 py-2 min-h-[40px] rounded text-xs sm:text-sm font-medium border whitespace-nowrap transition-colors ${
                       adminTab === tab
                         ? "bg-primary-container text-on-primary border-primary"
                         : "bg-surface text-on-surface border-outline-variant hover:bg-surface-container"
@@ -673,10 +673,10 @@ export default function DashboardPage() {
 
             {/* True Label Modal */}
             {selectedScreening && (
-              <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+              <div className="fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
                 <form
                   onSubmit={handleSaveValidation}
-                  className="bg-surface border border-outline-variant rounded-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5"
+                  className="bg-surface border border-outline-variant rounded-t-2xl sm:rounded-xl max-w-3xl w-full max-h-[92dvh] overflow-y-auto p-4 sm:p-6 space-y-5"
                 >
                   <div className="flex items-center justify-between border-b border-outline-variant pb-3">
                     <div>

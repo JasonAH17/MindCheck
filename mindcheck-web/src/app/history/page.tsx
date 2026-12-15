@@ -116,9 +116,42 @@ export default function HistoryPage() {
             </Link>
           </div>
         ) : (
-          /* History Table */
+          /* Responsive History: Cards on Mobile, Table on sm+ */
           <div className="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden" style={{ animation: "fadeSlideIn 0.5s ease-out" }}>
-            <div className="overflow-x-auto">
+            {/* Mobile Card List */}
+            <div className="sm:hidden divide-y divide-outline-variant">
+              {history.map((item, i) => {
+                const badgeStyle = SEVERITY_BADGE_STYLES[item.severity.label] || SEVERITY_BADGE_STYLES.Moderate;
+                return (
+                  <Link
+                    key={i}
+                    href={`/result?id=${i}`}
+                    className="flex items-center justify-between gap-3 p-4 hover:bg-surface-container-low active:bg-surface-container transition-colors"
+                  >
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-lg font-bold text-primary">{Math.round(item.total_score)}/24</span>
+                        <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border ${badgeStyle}`}>
+                          {item.severity.label}
+                        </span>
+                      </div>
+                      <div className="text-xs text-on-surface-variant">
+                        {new Date(item.date).toLocaleDateString("en-US", {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                        })}{" "}
+                        · {item.fallback ? "Keyword" : "AI Model"}
+                      </div>
+                    </div>
+                    <span className="material-symbols-outlined text-primary text-[20px] shrink-0">chevron_right</span>
+                  </Link>
+                );
+              })}
+            </div>
+
+            {/* Desktop & Tablet Table */}
+            <div className="hidden sm:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-outline-variant bg-surface-container-low font-label-uppercase text-label-uppercase text-secondary">

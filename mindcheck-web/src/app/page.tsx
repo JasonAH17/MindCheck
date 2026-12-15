@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { MindCheckLogo } from "@/components/MindCheckLogo";
 import { ContactForm } from "@/components/ContactForm";
+import { MobileNav } from "@/components/MobileNav";
 
 export default function Home() {
   return (
@@ -17,7 +18,7 @@ export default function Home() {
           </Link>
 
           {/* Desktop Links */}
-          <div className="hidden md:flex items-center gap-6">
+          <div className="hidden lg:flex items-center gap-6">
             <a className="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="#about-mindcheck">About</a>
             <a className="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="#how-it-works">How it works</a>
             <Link className="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="/faq">FAQ</Link>
@@ -30,44 +31,34 @@ export default function Home() {
           </div>
 
           {/* Mobile Links */}
-          <div className="flex md:hidden items-center gap-3">
-            <Link href="/faq" className="text-sm text-on-surface-variant hover:text-primary px-2 py-1">
-              FAQ
-            </Link>
-            <Link href="/history" className="text-on-surface-variant hover:text-primary p-2 flex items-center">
-              <span className="material-symbols-outlined text-2xl" data-icon="history">history</span>
-            </Link>
-            <Link href="/login" className="text-on-surface-variant hover:text-primary p-2 flex items-center" title="Team Portal">
-              <span className="material-symbols-outlined text-2xl" data-icon="admin_panel_settings">admin_panel_settings</span>
-            </Link>
-          </div>
+          <MobileNav />
         </div>
       </nav>
 
       {/* Main Content */}
-      <main className="flex-grow flex flex-col items-center w-full max-w-container-max mx-auto px-gutter py-section-padding gap-stack-lg mt-8 md:mt-16">
+      <main className="flex-grow flex flex-col items-center w-full max-w-container-max mx-auto px-4 sm:px-gutter py-6 md:py-section-padding gap-8 md:gap-stack-lg mt-2 md:mt-14">
         {/* Hero Section */}
         <section className="w-full grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
           {/* Left: Content (60%) */}
-          <div className="md:col-span-7 flex flex-col gap-stack-md">
+          <div className="md:col-span-7 flex flex-col gap-4">
             <h1 className="font-hero-lg-mobile md:font-hero-lg text-hero-lg-mobile md:text-hero-lg text-on-surface">
               Understand your mental health in 5 minutes
             </h1>
             <p className="font-body-md text-body-md text-on-surface-variant max-w-lg">
               8 short PHQ-8 based questions. Anonymous, free, and does not replace professional diagnosis.
             </p>
-            <div className="flex flex-wrap items-center gap-4 mt-4">
-              <Link href="/chat" className="font-body-md text-body-md bg-primary-container text-on-primary px-5 py-3 rounded active:scale-95 duration-150 hover:opacity-90">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 mt-2">
+              <Link href="/chat" className="w-full sm:w-auto text-center font-body-md text-body-md bg-primary-container text-on-primary px-6 py-3.5 sm:py-3 rounded active:scale-95 duration-150 hover:opacity-90 font-medium">
                 Start Screening
               </Link>
-              <a className="font-body-md text-body-md text-primary font-medium hover:underline flex items-center gap-1" href="#how-it-works">
+              <a className="w-full sm:w-auto justify-center sm:justify-start font-body-md text-body-md text-primary font-medium hover:underline flex items-center gap-1 py-2" href="#how-it-works">
                 How it works <span className="material-symbols-outlined text-sm" data-icon="arrow_forward">arrow_forward</span>
               </a>
             </div>
           </div>
 
           {/* Right: Abstract Decorative Block (40%) */}
-          <div className="md:col-span-5 relative h-48 md:h-80 w-full flex justify-center items-center">
+          <div className="md:col-span-5 relative h-44 sm:h-56 md:h-80 w-full flex justify-center items-center overflow-hidden px-4">
             {/* Stacked Cards */}
             <div className="absolute bg-surface w-4/5 h-36 md:h-48 border border-outline-variant rounded-lg rotate-6 opacity-60"></div>
             <div className="absolute bg-surface w-4/5 h-36 md:h-48 border border-outline-variant rounded-lg -rotate-3 opacity-80"></div>
@@ -188,7 +179,7 @@ export default function Home() {
                 ].map((item) => (
                   <div
                     key={item.range}
-                    className="grid grid-cols-1 sm:grid-cols-[180px_1fr] items-baseline gap-1.5 sm:gap-4 py-2 border-b border-outline-variant/50 last:border-b-0"
+                    className="grid grid-cols-1 sm:grid-cols-[205px_1fr] items-baseline gap-1.5 sm:gap-4 py-2 border-b border-outline-variant/50 last:border-b-0"
                   >
                     <div className="flex items-center gap-2.5">
                       <span className={`font-mono text-xs font-semibold px-2 py-0.5 rounded ${item.pill} w-14 text-center shrink-0`}>
@@ -231,8 +222,8 @@ export default function Home() {
 
         {/* How It Works Steps */}
         <section id="how-it-works" className="w-full mt-12 scroll-mt-24">
-          <h2 className="font-section-heading text-section-heading text-on-surface mb-8 text-center">How It Works</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+          <h2 className="font-section-heading text-section-heading text-on-surface mb-6 md:mb-8 text-center">How It Works</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
             {[
               { icon: "chat_bubble", title: "Answer 8 Questions", desc: "Respond to 8 open-ended PHQ-8 questions in your own words at your own pace." },
               { icon: "psychology", title: "Text Analysis", desc: "Your responses are evaluated by an MPNet language model trained on DAIC-WOZ clinical interviews." },
@@ -251,8 +242,8 @@ export default function Home() {
           </div>
         </section>
         {/* Privacy & Clinical Boundaries Band */}
-        <section id="privacy" className="w-full mt-20 scroll-mt-24">
-          <div className="rounded-2xl bg-[#1e174a] text-white p-8 md:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <section id="privacy" className="w-full mt-14 md:mt-20 scroll-mt-24">
+          <div className="rounded-2xl bg-[#1e174a] text-white p-6 sm:p-8 md:p-12 grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8 items-center">
             <div className="lg:col-span-7 space-y-3">
               <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#c5c0ff]">
                 Privacy & Responsible Use

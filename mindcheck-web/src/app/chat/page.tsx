@@ -243,26 +243,30 @@ export default function ChatScreening() {
   const isDone = currentStep >= QUESTIONS.length;
 
   return (
-    <>
+    <div className="h-[100dvh] flex flex-col overflow-hidden bg-surface-container-lowest">
       {/* TopAppBar */}
-      <header className="bg-surface-bright dark:bg-surface-dim font-section-heading text-section-heading w-full sticky top-0 border-b border-outline-variant flex justify-between items-center h-14 px-gutter z-50">
-        <Link href="/" className="flex items-center">
+      <header className="bg-surface-bright dark:bg-surface-dim font-section-heading text-section-heading w-full shrink-0 border-b border-outline-variant flex justify-between items-center h-14 px-4 sm:px-gutter z-50 gap-2">
+        <Link href="/" className="flex items-center shrink-0">
           <MindCheckLogo
-            size={28}
-            wordmarkClassName="font-section-heading text-section-heading text-primary font-bold"
+            size={26}
+            wordmarkClassName="text-base sm:text-section-heading text-primary font-bold"
           />
         </Link>
-        <div className="text-primary dark:text-primary-fixed text-sm">
-          {isDone ? "Complete" : `Question ${currentStep + 1} of ${QUESTIONS.length}`}
+        <div className="text-primary dark:text-primary-fixed text-xs sm:text-sm font-medium truncate text-center">
+          {!hasStarted
+            ? "Consent"
+            : isDone
+            ? "Complete"
+            : `Q${currentStep + 1}/${QUESTIONS.length} · ${ITEM_SHORT_NAMES[currentStep]}`}
         </div>
-        <Link href="/" className="text-secondary hover:opacity-80 transition-opacity active:opacity-70">
+        <Link href="/" className="text-sm text-secondary hover:opacity-80 transition-opacity active:opacity-70 shrink-0 px-1 py-1">
           Exit
         </Link>
       </header>
 
-      <div className="flex-1 flex max-w-container-max mx-auto w-full h-[calc(100vh-3.5rem)]">
+      <div className="flex-1 min-h-0 flex w-full overflow-hidden">
         {/* LEFT SIDEBAR */}
-        <aside className="hidden md:flex flex-col w-[280px] border-r border-outline-variant bg-surface-container-lowest p-gutter justify-between h-full sticky top-14 overflow-y-auto">
+        <aside className="hidden md:flex flex-col w-[280px] shrink-0 border-r border-outline-variant bg-surface-container-lowest p-gutter justify-between h-full overflow-y-auto">
           <div>
             <h2 className="font-section-heading text-section-heading text-on-surface mb-stack-md">Questions</h2>
             <ul className="space-y-stack-sm flex flex-col">
@@ -305,7 +309,7 @@ export default function ChatScreening() {
         </aside>
 
         {/* RIGHT MAIN */}
-        <main className="flex-1 flex flex-col relative h-full bg-surface-container-lowest">
+        <main className="flex-1 min-h-0 flex flex-col relative bg-surface-container-lowest overflow-hidden">
           {/* Progress Bar */}
           <div className="w-full h-1 bg-surface-variant absolute top-0 left-0 z-10">
             <div
@@ -316,8 +320,8 @@ export default function ChatScreening() {
 
           {/* Chat Area */}
           {!hasStarted ? (
-            <div className="flex-1 overflow-y-auto p-gutter flex items-center justify-center">
-              <div className="w-full max-w-xl bg-surface border border-outline-variant rounded-xl p-6 md:p-8 shadow-sm flex flex-col gap-5">
+            <div className="flex-1 overflow-y-auto px-4 py-6 sm:p-gutter flex items-start sm:items-center justify-center">
+              <div className="w-full max-w-xl bg-surface border border-outline-variant rounded-xl p-5 sm:p-8 shadow-sm flex flex-col gap-4 sm:gap-5">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center shrink-0">
                     <span className="material-symbols-outlined text-on-primary text-[20px]">verified_user</span>
@@ -372,28 +376,28 @@ export default function ChatScreening() {
               </div>
             </div>
           ) : (
-          <div className="flex-1 overflow-y-auto p-gutter pt-[40px] space-y-stack-lg pb-56">
+          <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-gutter pt-6 sm:pt-8 space-y-5 sm:space-y-stack-lg pb-6">
             {messages.map((msg, i) => (
               <div
                 key={i}
-                className={`flex gap-4 items-end ${msg.role === "user" ? "justify-end w-full" : "max-w-[80%]"}`}
+                className={`flex gap-2.5 sm:gap-4 items-end ${msg.role === "user" ? "justify-end w-full" : "max-w-[92%] sm:max-w-[80%]"}`}
                 style={{
                   animation: "fadeSlideIn 0.4s ease-out",
                 }}
               >
                 {msg.role === "bot" && (
-                  <div className="w-8 h-8 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center shrink-0 p-1">
-                    <MindCheckLogo size={22} showWordmark={false} />
+                  <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center shrink-0 p-1">
+                    <MindCheckLogo size={20} showWordmark={false} />
                   </div>
                 )}
                 <div
                   className={`${
                     msg.role === "bot"
                       ? "bg-surface-container-lowest border border-outline-variant rounded-t-lg rounded-br-lg"
-                      : "bg-[#EEEDFE] border border-outline-variant rounded-t-lg rounded-bl-lg max-w-[80%]"
-                  } p-4`}
+                      : "bg-[#EEEDFE] border border-outline-variant rounded-t-lg rounded-bl-lg max-w-[88%] sm:max-w-[80%]"
+                  } p-3.5 sm:p-4`}
                 >
-                  <p className="font-body-md text-body-md text-on-surface whitespace-pre-line">{msg.text}</p>
+                  <p className="text-sm sm:text-[15px] leading-relaxed text-on-surface whitespace-pre-line">{msg.text}</p>
                 </div>
               </div>
             ))}
@@ -416,11 +420,11 @@ export default function ChatScreening() {
           </div>
           )}
 
-          {/* Input Area Fixed Bottom */}
+          {/* Input Area Pinned Bottom */}
           {hasStarted && !isDone && (
-            <div className="absolute bottom-0 left-0 w-full bg-surface-container-lowest border-t border-outline-variant p-gutter space-y-2">
+            <div className="shrink-0 w-full bg-surface-container-lowest border-t border-outline-variant px-4 sm:px-gutter pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] space-y-2">
               {inputError && (
-                <div className="flex items-start gap-2 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded px-3 py-2">
+                <div className="flex items-start gap-2 text-xs text-primary bg-surface-container-low border border-outline-variant rounded px-3 py-2">
                   <span className="material-symbols-outlined text-[16px] shrink-0 mt-0.5">info</span>
                   <span>{inputError}</span>
                 </div>
@@ -429,9 +433,9 @@ export default function ChatScreening() {
               <div className="relative flex items-center">
                 <input
                   ref={inputRef}
-                  className={`w-full h-12 pl-4 pr-12 rounded border ${
-                    inputError ? "border-amber-400 focus:border-amber-500" : "border-outline-variant focus:border-primary"
-                  } focus:ring-0 focus:outline-none bg-surface-container-lowest text-on-surface placeholder:text-[#888780] font-body-md text-body-md transition-colors`}
+                  className={`w-full h-12 pl-3.5 pr-12 rounded-lg border ${
+                    inputError ? "border-primary focus:border-primary" : "border-outline-variant focus:border-primary"
+                  } focus:ring-0 focus:outline-none bg-surface-container-lowest text-on-surface placeholder:text-[#888780] text-base sm:text-[15px] transition-colors`}
                   placeholder="Write a short sentence describing how you feel..."
                   type="text"
                   value={inputValue}
@@ -474,6 +478,6 @@ export default function ChatScreening() {
           }
         }
       `}</style>
-    </>
+    </div>
   );
 }

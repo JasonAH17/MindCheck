@@ -95,7 +95,7 @@ export function ContactForm() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Full name"
-              className="w-full h-11 px-3.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-sm text-on-surface focus:outline-none focus:border-primary"
+              className="w-full h-11 px-3.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-base sm:text-sm text-on-surface focus:outline-none focus:border-primary"
             />
           </div>
           <div>
@@ -106,7 +106,7 @@ export function ContactForm() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="w-full h-11 px-3.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-sm text-on-surface focus:outline-none focus:border-primary"
+              className="w-full h-11 px-3.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-base sm:text-sm text-on-surface focus:outline-none focus:border-primary"
             />
           </div>
         </div>
@@ -119,7 +119,7 @@ export function ContactForm() {
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
             placeholder="Feedback, collaboration, or question"
-            className="w-full h-11 px-3.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-sm text-on-surface focus:outline-none focus:border-primary"
+            className="w-full h-11 px-3.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-base sm:text-sm text-on-surface focus:outline-none focus:border-primary"
           />
         </div>
 
@@ -131,7 +131,7 @@ export function ContactForm() {
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Write your message to the MindCheck team..."
-            className="w-full p-3.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-sm text-on-surface focus:outline-none focus:border-primary"
+            className="w-full p-3.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-base sm:text-sm text-on-surface focus:outline-none focus:border-primary"
           />
         </div>
 
@@ -141,13 +141,13 @@ export function ContactForm() {
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
           <span className="text-xs text-on-surface-variant">
             Sends to both team addresses above.
           </span>
           <button
             type="submit"
-            className="px-6 py-2.5 bg-primary-container text-on-primary rounded-lg text-sm font-medium hover:opacity-90 active:scale-95 transition-all"
+            className="w-full sm:w-auto px-6 py-3 sm:py-2.5 bg-primary-container text-on-primary rounded-lg text-sm font-medium hover:opacity-90 active:scale-95 transition-all"
           >
             Send Email
           </button>

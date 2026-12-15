@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MindCheckLogo } from "@/components/MindCheckLogo";
+import { MobileNav } from "@/components/MobileNav";
 
 const FAQ_GROUPS = [
   {
@@ -91,7 +92,7 @@ export default function FaqPage() {
             />
           </Link>
 
-          <div className="hidden md:flex items-center gap-6">
+          <div className="hidden lg:flex items-center gap-6">
             <Link className="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="/#about-mindcheck">About</Link>
             <Link className="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="/#how-it-works">How it works</Link>
             <Link className="font-body-md text-body-md text-primary font-semibold transition-colors" href="/faq">FAQ</Link>
@@ -102,15 +103,12 @@ export default function FaqPage() {
             </Link>
           </div>
 
-          <div className="flex md:hidden items-center gap-3">
-            <Link href="/" className="text-sm text-on-surface-variant hover:text-primary">Home</Link>
-            <Link href="/chat" className="text-sm bg-primary-container text-on-primary px-3 py-1.5 rounded">Start</Link>
-          </div>
+          <MobileNav isFaqPage />
         </div>
       </nav>
 
       {/* Main Content */}
-      <main className="flex-grow w-full max-w-container-max mx-auto px-gutter py-12 md:py-16 space-y-14">
+      <main className="flex-grow w-full max-w-container-max mx-auto px-4 sm:px-gutter py-8 md:py-16 space-y-10 md:space-y-14">
         {/* Header */}
         <section className="max-w-2xl space-y-3">
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">

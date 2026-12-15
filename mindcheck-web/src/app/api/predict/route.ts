@@ -173,6 +173,9 @@ export async function POST(request: Request) {
     }
 
     const data = await res.json();
+    if (data?.severity && typeof data.severity.description === "string") {
+      data.severity.description = data.severity.description.replace(/\s*[—–]\s*/g, ". ");
+    }
 
     const savedForValidation = await logToSupabase({
       sessionCode,

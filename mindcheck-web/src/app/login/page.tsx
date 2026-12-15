@@ -42,17 +42,18 @@ export default function TeamLoginPage() {
   return (
     <div className="min-h-screen flex flex-col bg-surface-container-lowest">
       <header className="bg-surface border-b border-outline-variant w-full sticky top-0 z-50">
-        <div className="flex justify-between items-center h-16 px-gutter max-w-container-max mx-auto">
+        <div className="flex justify-between items-center h-16 px-4 sm:px-gutter max-w-container-max mx-auto">
           <Link href="/" className="flex items-center">
-            <MindCheckLogo size={32} wordmarkClassName="text-xl font-bold text-primary" />
+            <MindCheckLogo size={30} wordmarkClassName="text-lg sm:text-xl font-bold text-primary" />
           </Link>
-          <Link href="/" className="text-sm text-on-surface-variant hover:text-primary">
-            Back to Public Screening
+          <Link href="/" className="text-xs sm:text-sm text-on-surface-variant hover:text-primary">
+            <span className="sm:hidden">Back</span>
+            <span className="hidden sm:inline">Back to Public Screening</span>
           </Link>
         </div>
       </header>
 
-      <main className="flex-grow flex items-center justify-center px-gutter py-12">
+      <main className="flex-grow flex items-center justify-center px-4 sm:px-gutter py-8 sm:py-12">
         <div className="w-full max-w-md bg-surface border border-outline-variant rounded-xl p-6 md:p-8 shadow-sm">
           <div className="flex items-center gap-3 mb-6">
             <MindCheckLogo size={42} showWordmark={false} />
@@ -83,7 +84,7 @@ export default function TeamLoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@mindcheck.app"
-                className="w-full h-11 px-3 rounded border border-outline-variant bg-surface-container-lowest text-on-surface focus:outline-none focus:border-primary"
+                className="w-full h-11 px-3 rounded border border-outline-variant bg-surface-container-lowest text-base sm:text-sm text-on-surface focus:outline-none focus:border-primary"
               />
             </div>
             <div>
@@ -96,7 +97,7 @@ export default function TeamLoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
-                className="w-full h-11 px-3 rounded border border-outline-variant bg-surface-container-lowest text-on-surface focus:outline-none focus:border-primary"
+                className="w-full h-11 px-3 rounded border border-outline-variant bg-surface-container-lowest text-base sm:text-sm text-on-surface focus:outline-none focus:border-primary"
               />
             </div>
 

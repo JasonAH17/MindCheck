@@ -52,7 +52,7 @@
   --spacing-gutter: 24px;
   --spacing-stack-lg: 40px;
   --spacing-stack-sm: 8px;
-  --spacing-container-max: 1100px;
+  --spacing-container-max: 1360px;
   --spacing-stack-md: 16px;
   --spacing-section-padding: 32px;
 
@@ -92,7 +92,14 @@
   --font-label-uppercase: Inter, sans-serif;
 }
 
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
 body {
   background-color: var(--color-background);
   color: var(--color-on-background);
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
 }
