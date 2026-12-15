@@ -72,11 +72,13 @@ export default function TeamLoginPage() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} autoComplete="off" className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-on-surface mb-1">Email</label>
               <input
                 type="email"
+                name="portal_email"
+                autoComplete="off"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -88,6 +90,8 @@ export default function TeamLoginPage() {
               <label className="block text-sm font-medium text-on-surface mb-1">Password</label>
               <input
                 type="password"
+                name="portal_password"
+                autoComplete="new-password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
