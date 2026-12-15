@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { MindCheckLogo } from "@/components/MindCheckLogo";
 
 type SeverityInfo = {
   label: string;
@@ -25,11 +26,11 @@ type ResultData = {
 };
 
 const SEVERITY_BADGE_STYLES: Record<string, string> = {
-  Minimal:           "bg-green-100 text-green-800 border-green-200",
-  Mild:              "bg-amber-100 text-amber-800 border-amber-200",
-  Moderate:          "bg-orange-100 text-orange-800 border-orange-200",
-  "Moderately Severe": "bg-red-100 text-red-700 border-red-200",
-  Severe:            "bg-red-200 text-red-900 border-red-300",
+  Minimal:             "bg-[#ebe7ff] text-[#2a1f7a] border-[#d5ceff]",
+  Mild:                "bg-[#d5ceff] text-[#24196b] border-[#bfb5fb]",
+  Moderate:            "bg-[#8d84db] text-white border-[#7b72cf]",
+  "Moderately Severe": "bg-[#534ab7] text-white border-[#433aa3]",
+  Severe:              "bg-[#2a1f7a] text-white border-[#1e174a]",
 };
 
 export default function HistoryPage() {
@@ -60,8 +61,11 @@ export default function HistoryPage() {
         <div className="flex items-center h-16 px-gutter max-w-container-max mx-auto">
           {/* Left Side */}
           <div className="flex-1 flex justify-start">
-            <Link href="/" className="font-hero-lg text-hero-lg font-bold text-primary dark:text-inverse-primary hidden md:block">
-              MindCheck
+            <Link href="/" className="hidden md:flex items-center">
+              <MindCheckLogo
+                size={32}
+                wordmarkClassName="font-hero-lg text-hero-lg font-bold text-primary dark:text-inverse-primary"
+              />
             </Link>
             <Link href="/" className="md:hidden text-primary flex items-center p-2 -ml-2">
               <span className="material-symbols-outlined">arrow_back</span>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { MindCheckLogo } from "@/components/MindCheckLogo";
 
 export default function TeamLoginPage() {
   const router = useRouter();
@@ -42,9 +43,8 @@ export default function TeamLoginPage() {
     <div className="min-h-screen flex flex-col bg-surface-container-lowest">
       <header className="bg-surface border-b border-outline-variant w-full sticky top-0 z-50">
         <div className="flex justify-between items-center h-16 px-gutter max-w-container-max mx-auto">
-          <Link href="/" className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-primary text-2xl">psychology</span>
-            <span className="text-xl font-bold text-primary">MindCheck</span>
+          <Link href="/" className="flex items-center">
+            <MindCheckLogo size={32} wordmarkClassName="text-xl font-bold text-primary" />
           </Link>
           <Link href="/" className="text-sm text-on-surface-variant hover:text-primary">
             Back to Public Screening
@@ -55,9 +55,7 @@ export default function TeamLoginPage() {
       <main className="flex-grow flex items-center justify-center px-gutter py-12">
         <div className="w-full max-w-md bg-surface border border-outline-variant rounded-xl p-6 md:p-8 shadow-sm">
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center">
-              <span className="material-symbols-outlined text-on-primary text-[20px]">shield_person</span>
-            </div>
+            <MindCheckLogo size={42} showWordmark={false} />
             <div>
               <h1 className="font-section-heading text-section-heading font-semibold text-on-surface">
                 Team Portal Login

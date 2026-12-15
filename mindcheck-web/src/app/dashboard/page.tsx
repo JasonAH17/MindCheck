@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { MindCheckLogo } from "@/components/MindCheckLogo";
 
 type UserRole = "it_admin" | "psychologist" | "ml_engineer";
 type AccountStatus = "active" | "suspended" | "revoked";
@@ -324,9 +325,8 @@ export default function DashboardPage() {
       <header className="bg-surface border-b border-outline-variant sticky top-0 z-50">
         <div className="max-w-container-max mx-auto px-gutter h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <Link href="/" className="flex items-center gap-1.5 font-bold text-primary text-lg">
-              <span className="material-symbols-outlined">psychology</span>
-              MindCheck
+            <Link href="/" className="flex items-center">
+              <MindCheckLogo size={30} wordmarkClassName="font-bold text-primary text-lg" />
             </Link>
             <span className="text-xs px-2.5 py-1 rounded-full bg-primary-container text-on-primary font-medium">
               {ROLE_LABELS[profile.role]}

@@ -224,7 +224,7 @@ export function validateAllAnswers(answers: unknown): BatchValidationResult {
 
   const languageWarning =
     detectedLanguage === "id" || detectedLanguage === "mixed"
-      ? "Note: The current MPNet model was trained on English clinical interviews (DAIC-WOZ). Responses in Indonesian or mixed language may have lower accuracy and are flagged for domain-shift monitoring."
+      ? "This screening works best with English responses. Indonesian or mixed-language answers may produce slightly less precise estimates."
       : null;
 
   return {

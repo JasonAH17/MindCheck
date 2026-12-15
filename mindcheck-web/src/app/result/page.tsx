@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { MindCheckLogo } from "@/components/MindCheckLogo";
 
 type SeverityInfo = {
   label: string;
@@ -28,19 +29,19 @@ type ResultData = {
   session_code?: string;
 };
 
-const SEVERITY_STYLES: Record<string, { bg: string; text: string; border: string }> = {
-  Minimal:           { bg: "bg-green-50",  text: "text-green-700",  border: "border-green-200" },
-  Mild:              { bg: "bg-amber-50",  text: "text-amber-700",  border: "border-amber-200" },
-  Moderate:          { bg: "bg-orange-50", text: "text-orange-700", border: "border-orange-200" },
-  "Moderately Severe": { bg: "bg-red-50",   text: "text-red-600",   border: "border-red-200" },
-  Severe:            { bg: "bg-red-100",   text: "text-red-800",   border: "border-red-300" },
+const SEVERITY_STYLES: Record<string, { bg: string; text: string; border: string; cardText: string }> = {
+  Minimal:             { bg: "bg-[#ebe7ff]", text: "text-[#2a1f7a]", border: "border-[#d5ceff]", cardText: "text-[#3b309e]" },
+  Mild:                { bg: "bg-[#d5ceff]", text: "text-[#24196b]", border: "border-[#bfb5fb]", cardText: "text-[#3b309e]" },
+  Moderate:            { bg: "bg-[#8d84db]", text: "text-white",     border: "border-[#7b72cf]", cardText: "text-[#534ab7]" },
+  "Moderately Severe": { bg: "bg-[#534ab7]", text: "text-white",     border: "border-[#433aa3]", cardText: "text-[#3b309e]" },
+  Severe:              { bg: "bg-[#2a1f7a]", text: "text-white",     border: "border-[#1e174a]", cardText: "text-[#2a1f7a]" },
 };
 
 const BAR_COLORS = [
-  "bg-primary",
-  "bg-primary-container",
-  "bg-[#F57C00]",
-  "bg-error",
+  "bg-[#b8b0f0]",
+  "bg-[#7c73d2]",
+  "bg-[#534ab7]",
+  "bg-[#2a1f7a]",
 ];
 
 function getBarColor(score: number): string {
@@ -101,7 +102,12 @@ function ResultContent() {
       <>
         <header className="bg-surface border-b border-outline-variant w-full top-0 sticky z-50">
           <div className="flex justify-between items-center h-16 px-gutter max-w-container-max mx-auto">
-            <Link href="/" className="text-lg md:text-hero-lg md:font-hero-lg font-bold text-primary">MindCheck</Link>
+            <Link href="/" className="flex items-center">
+              <MindCheckLogo
+                size={30}
+                wordmarkClassName="text-lg md:text-hero-lg md:font-hero-lg font-bold text-primary"
+              />
+            </Link>
             <div className="font-section-heading text-section-heading hidden md:block">Screening Results</div>
             <Link href="/chat" className="text-sm px-3 py-2 md:px-[20px] md:py-[12px] bg-transparent border border-primary text-primary rounded hover:bg-surface-container transition-colors">
               Start Screening
@@ -128,7 +134,12 @@ function ResultContent() {
       {/* TopNavBar */}
       <header className="bg-surface border-b border-outline-variant w-full top-0 sticky z-50">
         <div className="flex justify-between items-center h-16 px-gutter max-w-container-max mx-auto">
-          <Link href="/" className="text-lg md:text-hero-lg md:font-hero-lg font-bold text-primary">MindCheck</Link>
+          <Link href="/" className="flex items-center">
+            <MindCheckLogo
+              size={32}
+              wordmarkClassName="text-lg md:text-hero-lg md:font-hero-lg font-bold text-primary"
+            />
+          </Link>
           <div className="font-section-heading text-section-heading hidden md:block">Screening Results</div>
           <Link href="/chat" className="text-sm px-3 py-2 md:px-[20px] md:py-[12px] bg-transparent border border-primary text-primary rounded hover:bg-surface-container transition-colors">
             Restart Screening
@@ -157,15 +168,15 @@ function ResultContent() {
               </div>
               <p className="text-on-surface-variant max-w-md">{result.severity.description}</p>
               {result.fallback && (
-                <div className="flex items-center gap-2 text-[#F57C00] bg-orange-50 border border-orange-200 rounded p-3 mt-2">
-                  <span className="material-symbols-outlined text-[18px]" data-icon="warning">warning</span>
-                  <span className="font-caption-sm text-caption-sm">Scored using keyword matching (model server unavailable)</span>
+                <div className="bg-surface-container-low border-l-2 border-primary rounded-r px-3.5 py-2.5 mt-2">
+                  <span className="text-xs text-on-surface-variant">Scored using local keyword matching while the model server is unavailable.</span>
                 </div>
               )}
               {result.language_warning && (
-                <div className="flex items-start gap-2 text-amber-800 bg-amber-50 border border-amber-200 rounded p-3 mt-2">
-                  <span className="material-symbols-outlined text-[18px] mt-0.5 shrink-0">translate</span>
-                  <span className="font-caption-sm text-caption-sm">{result.language_warning}</span>
+                <div className="bg-surface-container-low border-l-2 border-primary-container rounded-r px-3.5 py-2.5 mt-2">
+                  <p className="text-xs text-on-surface-variant leading-relaxed">
+                    This screening works best with English responses. Indonesian or mixed-language answers may produce slightly less precise estimates.
+                  </p>
                 </div>
               )}
               {result.safety_flag_triggered && (
@@ -235,7 +246,7 @@ function ResultContent() {
               </div>
               <div className="bg-white border-[0.5px] border-outline-variant rounded-lg p-4 flex flex-col gap-2 hover:shadow-sm transition-shadow">
                 <span className="font-caption-sm text-caption-sm text-on-surface-variant">Category</span>
-                <span className={`font-section-heading text-section-heading ${sevStyle.text}`}>{result.severity.label}</span>
+                <span className={`font-section-heading text-section-heading ${sevStyle.cardText}`}>{result.severity.label}</span>
               </div>
               <div className="bg-white border-[0.5px] border-outline-variant rounded-lg p-4 flex flex-col gap-2 hover:shadow-sm transition-shadow">
                 <span className="font-caption-sm text-caption-sm text-on-surface-variant">Negative Words</span>

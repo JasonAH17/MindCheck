@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { MindCheckLogo } from "@/components/MindCheckLogo";
 import {
   validateSingleAnswer,
   countMeaningfulWords,
@@ -245,10 +246,12 @@ export default function ChatScreening() {
     <>
       {/* TopAppBar */}
       <header className="bg-surface-bright dark:bg-surface-dim font-section-heading text-section-heading w-full sticky top-0 border-b border-outline-variant flex justify-between items-center h-14 px-gutter z-50">
-        <div className="flex items-center gap-2">
-          <span className="material-symbols-outlined text-primary dark:text-primary-fixed" data-icon="psychology">psychology</span>
-          <span className="font-section-heading text-section-heading text-primary font-bold">MindCheck</span>
-        </div>
+        <Link href="/" className="flex items-center">
+          <MindCheckLogo
+            size={28}
+            wordmarkClassName="font-section-heading text-section-heading text-primary font-bold"
+          />
+        </Link>
         <div className="text-primary dark:text-primary-fixed text-sm">
           {isDone ? "Complete" : `Question ${currentStep + 1} of ${QUESTIONS.length}`}
         </div>
@@ -379,8 +382,8 @@ export default function ChatScreening() {
                 }}
               >
                 {msg.role === "bot" && (
-                  <div className="w-8 h-8 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center shrink-0">
-                    <span className="material-symbols-outlined text-primary text-[18px]" data-icon="psychology">psychology</span>
+                  <div className="w-8 h-8 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center shrink-0 p-1">
+                    <MindCheckLogo size={22} showWordmark={false} />
                   </div>
                 )}
                 <div
@@ -398,8 +401,8 @@ export default function ChatScreening() {
             {/* Typing Indicator */}
             {isTyping && (
               <div className="flex gap-4 items-end max-w-[80%]">
-                <div className="w-8 h-8 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center shrink-0">
-                  <span className="material-symbols-outlined text-primary text-[18px]" data-icon="psychology">psychology</span>
+                <div className="w-8 h-8 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center shrink-0 p-1">
+                  <MindCheckLogo size={22} showWordmark={false} />
                 </div>
                 <div className="bg-surface-container-lowest border border-outline-variant rounded-t-lg rounded-br-lg p-4 flex gap-1.5 items-center">
                   <span className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />

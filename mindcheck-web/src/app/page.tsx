@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MindCheckLogo } from "@/components/MindCheckLogo";
 
 export default function Home() {
   return (
@@ -7,10 +8,12 @@ export default function Home() {
       <nav className="w-full top-0 sticky bg-surface dark:bg-on-background border-b border-outline-variant z-50">
         <div className="flex justify-between items-center h-16 px-gutter max-w-container-max mx-auto">
           {/* Logo */}
-          <div className="flex items-center gap-1 md:gap-2">
-            <span className="material-symbols-outlined text-primary font-bold text-2xl" data-icon="psychology">psychology</span>
-            <span className="text-xl md:text-hero-lg md:font-hero-lg font-bold text-primary dark:text-inverse-primary">MindCheck</span>
-          </div>
+          <Link href="/" className="flex items-center">
+            <MindCheckLogo
+              size={34}
+              wordmarkClassName="text-xl md:text-hero-lg md:font-hero-lg font-bold text-primary dark:text-inverse-primary tracking-tight"
+            />
+          </Link>
 
           {/* Desktop Links */}
           <div className="hidden md:flex items-center gap-8">
@@ -96,56 +99,70 @@ export default function Home() {
         </section>
 
         {/* PHQ-8 Educational Section */}
-        <section id="about-phq8" className="w-full mt-16 scroll-mt-24">
-          <div className="bg-surface-container-low border border-outline-variant rounded-2xl p-5 md:p-12 shadow-sm">
-            <div className="flex flex-col md:flex-row gap-6 md:gap-12 items-center">
-              <div className="flex-1 flex flex-col gap-4">
-                <div className="inline-flex items-center gap-2 px-3 py-1 bg-primary-container text-on-primary-container rounded-full w-max mb-2">
-                  <span className="material-symbols-outlined text-sm" data-icon="school">school</span>
-                  <span className="font-label-uppercase text-label-uppercase font-bold">Clinical Standard</span>
-                </div>
-                <h2 className="font-hero-lg-mobile md:font-hero-lg text-hero-lg-mobile md:text-hero-lg text-on-surface font-semibold">
+        <section id="about-phq8" className="w-full mt-20 scroll-mt-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            {/* Left: Clean Clinical Overview & Monochromatic Purple Scale */}
+            <div className="lg:col-span-7 flex flex-col gap-6">
+              <div className="space-y-3">
+                <h2 className="text-2xl md:text-[30px] font-semibold tracking-tight text-on-surface leading-tight">
                   What is the PHQ-8?
                 </h2>
-                <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-                  The <strong>Patient Health Questionnaire (PHQ-8)</strong> is a standard screening tool used by healthcare professionals worldwide to measure depression severity. It covers 8 core questions based on DSM-5 criteria for major depressive disorder.
+                <p className="text-[15px] text-on-surface-variant leading-relaxed">
+                  The Patient Health Questionnaire (PHQ-8) is a clinically validated screening framework used worldwide to assess depression symptom frequency over the past two weeks across 8 core areas.
                 </p>
-                
-                <h3 className="font-section-heading text-section-heading mt-4 font-semibold text-on-surface">Severity Categories</h3>
-                <ul className="space-y-3 font-body-md text-body-md text-on-surface-variant">
-                  <li className="flex items-start gap-3">
-                    <span className="w-3 h-3 rounded-full bg-green-500 mt-1.5 shrink-0"></span>
-                    <div><strong>0-4 (Minimal):</strong> Normal emotional ups and downs. No specific treatment is usually needed.</div>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <span className="w-3 h-3 rounded-full bg-amber-500 mt-1.5 shrink-0"></span>
-                    <div><strong>5-9 (Mild):</strong> Mild symptoms that rarely disrupt daily life. Keep monitoring how you feel.</div>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <span className="w-3 h-3 rounded-full bg-orange-500 mt-1.5 shrink-0"></span>
-                    <div><strong>10-14 (Moderate):</strong> Noticeable symptoms. Talking with a mental health professional is recommended.</div>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <span className="w-3 h-3 rounded-full bg-red-400 mt-1.5 shrink-0"></span>
-                    <div><strong>15-19 (Moderately Severe):</strong> Significant symptoms. Active support such as therapy or medical treatment is recommended.</div>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <span className="w-3 h-3 rounded-full bg-red-600 mt-1.5 shrink-0"></span>
-                    <div><strong>20-24 (Severe):</strong> Severe symptoms. Seeking immediate help from a mental health specialist is strongly advised.</div>
-                  </li>
-                </ul>
               </div>
-              
-              <div className="flex-1 w-full max-w-lg aspect-video rounded-xl overflow-hidden shadow-lg border border-outline-variant bg-black">
-                <iframe 
-                  width="100%" 
-                  height="100%" 
-                  src="https://www.youtube.com/embed/8Su5VtKeXU8" 
-                  title="What is depression? - Helen M. Farrell" 
-                  frameBorder="0" 
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                  allowFullScreen
-                ></iframe>
+
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between text-xs font-medium text-secondary pb-1 border-b border-outline-variant">
+                  <span>Severity Scale</span>
+                  <span className="font-mono">0–24 points</span>
+                </div>
+
+                {[
+                  { range: "0–4", label: "Minimal", pill: "bg-[#ebe7ff] text-[#2a1f7a]", note: "Normal emotional ups and downs; routine self-care is usually enough." },
+                  { range: "5–9", label: "Mild", pill: "bg-[#d5ceff] text-[#24196b]", note: "Mild symptoms with little daily disruption; monitor over time." },
+                  { range: "10–14", label: "Moderate", pill: "bg-[#8d84db] text-white", note: "Noticeable daily impact; speaking with a professional is advised." },
+                  { range: "15–19", label: "Moderately Severe", pill: "bg-[#534ab7] text-white", note: "Significant symptoms; active therapy or medical support is recommended." },
+                  { range: "20–24", label: "Severe", pill: "bg-[#2a1f7a] text-white", note: "Severe symptoms; prompt specialist evaluation is strongly advised." },
+                ].map((item) => (
+                  <div
+                    key={item.range}
+                    className="grid grid-cols-1 sm:grid-cols-[180px_1fr] items-baseline gap-1.5 sm:gap-4 py-2 border-b border-outline-variant/50 last:border-b-0"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span className={`font-mono text-xs font-semibold px-2 py-0.5 rounded ${item.pill} w-14 text-center shrink-0`}>
+                        {item.range}
+                      </span>
+                      <span className="text-sm font-semibold text-on-surface">{item.label}</span>
+                    </div>
+                    <p className="text-[13px] text-on-surface-variant leading-relaxed">
+                      {item.note}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Right: Deep Purple Anchored Video Panel */}
+            <div className="lg:col-span-5">
+              <div className="rounded-2xl bg-[#1e174a] p-4 sm:p-5 text-white shadow-lg">
+                <div className="w-full aspect-video rounded-xl overflow-hidden bg-black">
+                  <iframe
+                    width="100%"
+                    height="100%"
+                    src="https://www.youtube.com/embed/8Su5VtKeXU8"
+                    title="How To Cope With Depression - The School of Life"
+                    frameBorder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                </div>
+                <div className="mt-4 px-1 flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-medium text-white">How to Cope With Depression</p>
+                    <p className="text-xs text-[#c5c0ff] mt-0.5">The School of Life · Educational overview</p>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -177,7 +194,7 @@ export default function Home() {
       {/* Footer */}
       <footer className="w-full py-section-padding border-t border-outline-variant bg-surface-container-lowest dark:bg-background mt-auto">
         <div className="flex flex-col items-center text-center px-gutter max-w-container-max mx-auto gap-4">
-          <span className="material-symbols-outlined text-primary text-[24px]" data-icon="favorite" style={{ fontVariationSettings: "'FILL' 1" }}>favorite</span>
+          <MindCheckLogo size={32} showWordmark={false} />
           <p className="font-caption-sm text-caption-sm text-on-surface-variant max-w-2xl">
             MindCheck is not a replacement for professional medical diagnosis. Please contact mental health professionals if you are in an emergency.
           </p>
