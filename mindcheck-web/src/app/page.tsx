@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MindCheckLogo } from "@/components/MindCheckLogo";
+import { ContactForm } from "@/components/ContactForm";
 
 export default function Home() {
   return (
@@ -16,17 +17,23 @@ export default function Home() {
           </Link>
 
           {/* Desktop Links */}
-          <div className="hidden md:flex items-center gap-8">
+          <div className="hidden md:flex items-center gap-6">
+            <a className="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="#about-mindcheck">About</a>
             <a className="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="#how-it-works">How it works</a>
+            <Link className="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="/faq">FAQ</Link>
+            <a className="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="#contact">Contact</a>
             <Link className="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="/history">History</Link>
             <Link className="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="/login">Team Portal</Link>
-            <Link href="/chat" className="font-body-md text-body-md bg-primary-container text-on-primary px-5 py-3 rounded active:scale-95 duration-150 hover:opacity-90 whitespace-nowrap">
+            <Link href="/chat" className="font-body-md text-body-md bg-primary-container text-on-primary px-5 py-2.5 rounded active:scale-95 duration-150 hover:opacity-90 whitespace-nowrap">
               Start Screening
             </Link>
           </div>
 
           {/* Mobile Links */}
-          <div className="flex md:hidden items-center gap-4">
+          <div className="flex md:hidden items-center gap-3">
+            <Link href="/faq" className="text-sm text-on-surface-variant hover:text-primary px-2 py-1">
+              FAQ
+            </Link>
             <Link href="/history" className="text-on-surface-variant hover:text-primary p-2 flex items-center">
               <span className="material-symbols-outlined text-2xl" data-icon="history">history</span>
             </Link>
@@ -80,7 +87,7 @@ export default function Home() {
         </section>
 
         {/* Feature Cards Row */}
-        <section id="how-it-works" className="w-full grid grid-cols-1 md:grid-cols-3 gap-6 mt-12 scroll-mt-24">
+        <section className="w-full grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
           <div className="bg-surface border-[0.5px] border-outline-variant rounded-lg p-6 flex flex-col gap-2 hover:shadow-md transition-shadow duration-300">
             <span className="material-symbols-outlined text-primary mb-2 text-[24px]" data-icon="visibility_off" style={{ fontVariationSettings: "'FILL' 0, 'wght' 300" }}>visibility_off</span>
             <h3 className="font-section-heading text-section-heading text-on-surface">Anonymous & Free</h3>
@@ -95,6 +102,60 @@ export default function Home() {
             <span className="material-symbols-outlined text-primary mb-2 text-[24px]" data-icon="bolt" style={{ fontVariationSettings: "'FILL' 0, 'wght' 300" }}>bolt</span>
             <h3 className="font-section-heading text-section-heading text-on-surface">Instant Results</h3>
             <p className="font-body-md text-body-md text-on-surface-variant">Get an immediate score breakdown and clear guidance right after you finish.</p>
+          </div>
+        </section>
+
+        {/* About MindCheck Section */}
+        <section id="about-mindcheck" className="w-full mt-20 scroll-mt-24 border-t border-outline-variant pt-14">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+            <div className="lg:col-span-5 space-y-4">
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">
+                About MindCheck
+              </p>
+              <h2 className="text-2xl md:text-[30px] font-semibold tracking-tight text-on-surface leading-tight">
+                A calmer way to check in on how you feel
+              </h2>
+              <p className="text-[15px] text-on-surface-variant leading-relaxed">
+                Many people hesitate to take a mental health screening because traditional forms feel clinical, rigid, or intimidating. MindCheck replaces multiple-choice checkboxes with a short guided conversation.
+              </p>
+              <p className="text-[15px] text-on-surface-variant leading-relaxed">
+                You answer 8 open-ended questions in your own words. Our language model, trained on the DAIC-WOZ clinical interview corpus, evaluates patterns in your responses to estimate a PHQ-8 score and highlight areas worth paying attention to.
+              </p>
+            </div>
+
+            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div className="bg-surface-container-low border border-outline-variant/80 rounded-xl p-6 space-y-2">
+                <span className="text-xs font-mono font-semibold text-primary">01</span>
+                <h3 className="text-base font-semibold text-on-surface">Expressive, Not Rigid</h3>
+                <p className="text-sm text-on-surface-variant leading-relaxed">
+                  Write naturally about your sleep, mood, energy, and focus instead of forcing your feelings into a single multiple-choice option.
+                </p>
+              </div>
+
+              <div className="bg-surface-container-low border border-outline-variant/80 rounded-xl p-6 space-y-2">
+                <span className="text-xs font-mono font-semibold text-primary">02</span>
+                <h3 className="text-base font-semibold text-on-surface">Built-In Quality Checks</h3>
+                <p className="text-sm text-on-surface-variant leading-relaxed">
+                  Multi-layer input validation ensures random or off-topic text is never turned into a misleading score, keeping estimates meaningful.
+                </p>
+              </div>
+
+              <div className="bg-surface-container-low border border-outline-variant/80 rounded-xl p-6 space-y-2">
+                <span className="text-xs font-mono font-semibold text-primary">03</span>
+                <h3 className="text-base font-semibold text-on-surface">Privacy by Default</h3>
+                <p className="text-sm text-on-surface-variant leading-relaxed">
+                  No sign-up or personal identity is required. By default, your responses are never saved to a server, and personal history stays in your browser.
+                </p>
+              </div>
+
+              <div className="bg-surface-container-low border border-outline-variant/80 rounded-xl p-6 space-y-2">
+                <span className="text-xs font-mono font-semibold text-primary">04</span>
+                <h3 className="text-base font-semibold text-on-surface">Human-in-the-Loop Review</h3>
+                <p className="text-sm text-on-surface-variant leading-relaxed">
+                  When users explicitly opt in, anonymous transcripts can be reviewed by clinical psychology and ML teams to monitor accuracy and reduce bias.
+                </p>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -169,7 +230,7 @@ export default function Home() {
         </section>
 
         {/* How It Works Steps */}
-        <section className="w-full mt-12">
+        <section id="how-it-works" className="w-full mt-12 scroll-mt-24">
           <h2 className="font-section-heading text-section-heading text-on-surface mb-8 text-center">How It Works</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {[
@@ -188,6 +249,41 @@ export default function Home() {
               </div>
             ))}
           </div>
+        </section>
+        {/* Privacy & Clinical Boundaries Band */}
+        <section id="privacy" className="w-full mt-20 scroll-mt-24">
+          <div className="rounded-2xl bg-[#1e174a] text-white p-8 md:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-7 space-y-3">
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#c5c0ff]">
+                Privacy & Responsible Use
+              </p>
+              <h2 className="text-2xl md:text-[28px] font-semibold tracking-tight leading-snug">
+                Your privacy comes first, and your safety always matters more than a score.
+              </h2>
+              <p className="text-sm md:text-[15px] text-[#e3dfff]/85 leading-relaxed">
+                Before starting, you choose whether your anonymous answers may be stored for academic quality review. If you decline, only minimal technical telemetry (without your text) is recorded. MindCheck is an early reflection tool and never replaces a licensed psychologist or psychiatrist.
+              </p>
+            </div>
+            <div className="lg:col-span-5 flex flex-col gap-3 bg-white/5 border border-white/10 rounded-xl p-6 text-sm">
+              <div className="flex items-start gap-3">
+                <span className="font-mono text-xs text-[#c5c0ff] mt-0.5">01</span>
+                <p className="text-[#f3eff9]">Zero account or personal identity required for screening.</p>
+              </div>
+              <div className="flex items-start gap-3">
+                <span className="font-mono text-xs text-[#c5c0ff] mt-0.5">02</span>
+                <p className="text-[#f3eff9]">Optional research storage follows strict opt-in consent.</p>
+              </div>
+              <div className="flex items-start gap-3">
+                <span className="font-mono text-xs text-[#c5c0ff] mt-0.5">03</span>
+                <p className="text-[#f3eff9]">Immediate emergency guidance is shown if crisis language is detected.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Contact Us Section */}
+        <section id="contact" className="w-full mt-20 mb-8 scroll-mt-24 border-t border-outline-variant pt-14">
+          <ContactForm />
         </section>
       </main>
 
