@@ -103,3 +103,19 @@ body {
   overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
 }
+
+@keyframes sectionPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(83, 74, 183, 0.22);
+    background-color: rgba(235, 231, 255, 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 12px rgba(83, 74, 183, 0);
+    background-color: transparent;
+  }
+}
+
+.section-highlight {
+  animation: sectionPulse 0.9s ease-out;
+  border-radius: 1rem;
+}

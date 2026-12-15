@@ -2,6 +2,7 @@ import Link from "next/link";
 import { MindCheckLogo } from "@/components/MindCheckLogo";
 import { ContactForm } from "@/components/ContactForm";
 import { MobileNav } from "@/components/MobileNav";
+import { SmoothScrollButton } from "@/components/SmoothScrollButton";
 
 export default function Home() {
   return (
@@ -19,13 +20,13 @@ export default function Home() {
 
           {/* Desktop Links */}
           <div className="hidden lg:flex items-center gap-6">
-            <a className="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="#about-mindcheck">About</a>
-            <a className="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="#how-it-works">How it works</a>
+            <SmoothScrollButton targetId="about-mindcheck" className="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors">About</SmoothScrollButton>
+            <SmoothScrollButton targetId="how-it-works" className="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors">How it works</SmoothScrollButton>
             <Link className="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="/faq">FAQ</Link>
-            <a className="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="#contact">Contact</a>
+            <SmoothScrollButton targetId="contact" className="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors">Contact</SmoothScrollButton>
             <Link className="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="/history">History</Link>
             <Link className="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="/login">Team Portal</Link>
-            <Link href="/chat" className="font-body-md text-body-md bg-primary-container text-on-primary px-5 py-2.5 rounded active:scale-95 duration-150 hover:opacity-90 whitespace-nowrap">
+            <Link href="/chat" className="font-body-md text-body-md bg-primary-container text-on-primary px-5 py-2.5 rounded-lg active:scale-95 duration-150 hover:opacity-90 whitespace-nowrap font-medium">
               Start Screening
             </Link>
           </div>
@@ -47,13 +48,19 @@ export default function Home() {
             <p className="font-body-md text-body-md text-on-surface-variant max-w-lg">
               8 short PHQ-8 based questions. Anonymous, free, and does not replace professional diagnosis.
             </p>
-            <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 mt-2">
-              <Link href="/chat" className="w-full sm:w-auto text-center font-body-md text-body-md bg-primary-container text-on-primary px-6 py-3.5 sm:py-3 rounded active:scale-95 duration-150 hover:opacity-90 font-medium">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-3.5 mt-2">
+              <Link
+                href="/chat"
+                className="w-full sm:w-auto text-center font-body-md text-body-md bg-primary-container text-on-primary px-6 py-3 rounded-lg active:scale-95 transition-all duration-200 hover:opacity-95 hover:shadow-md font-medium"
+              >
                 Start Screening
               </Link>
-              <a className="w-full sm:w-auto justify-center sm:justify-start font-body-md text-body-md text-primary font-medium hover:underline flex items-center gap-1 py-2" href="#how-it-works">
-                How it works <span className="material-symbols-outlined text-sm" data-icon="arrow_forward">arrow_forward</span>
-              </a>
+              <SmoothScrollButton
+                targetId="how-it-works"
+                className="w-full sm:w-auto inline-flex items-center justify-center font-body-md text-body-md px-5 py-3 rounded-lg border border-outline-variant bg-surface text-on-surface hover:border-primary hover:bg-surface-container-low hover:text-primary active:scale-95 transition-all duration-200 font-medium"
+              >
+                How it works
+              </SmoothScrollButton>
             </div>
           </div>
 
@@ -221,22 +228,36 @@ export default function Home() {
         </section>
 
         {/* How It Works Steps */}
-        <section id="how-it-works" className="w-full mt-12 scroll-mt-24">
-          <h2 className="font-section-heading text-section-heading text-on-surface mb-6 md:mb-8 text-center">How It Works</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+        <section id="how-it-works" className="w-full mt-14 scroll-mt-24 p-2 -m-2">
+          <div className="text-center space-y-2 mb-8">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">
+              Process
+            </p>
+            <h2 className="text-2xl md:text-[28px] font-semibold tracking-tight text-on-surface">
+              How It Works
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
             {[
               { icon: "chat_bubble", title: "Answer 8 Questions", desc: "Respond to 8 open-ended PHQ-8 questions in your own words at your own pace." },
               { icon: "psychology", title: "Text Analysis", desc: "Your responses are evaluated by an MPNet language model trained on DAIC-WOZ clinical interviews." },
               { icon: "analytics", title: "Get Your Score", desc: "View your per-question breakdown, total PHQ-8 score, and severity category." },
               { icon: "history", title: "Track Progress", desc: "Save results to your local browser history and review changes over time." },
             ].map((step, i) => (
-              <div key={i} className="flex flex-col items-center text-center gap-3 p-4">
-                <div className="w-12 h-12 rounded-full bg-primary-container flex items-center justify-center mb-2">
-                  <span className="material-symbols-outlined text-on-primary text-[22px]" data-icon={step.icon}>{step.icon}</span>
+              <div
+                key={i}
+                className="group bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col gap-3 hover:-translate-y-1 hover:border-primary/50 hover:shadow-md transition-all duration-200"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="w-11 h-11 rounded-lg bg-primary-fixed flex items-center justify-center group-hover:bg-primary-container transition-colors duration-200">
+                    <span className="material-symbols-outlined text-primary group-hover:text-on-primary text-[22px] transition-colors duration-200" data-icon={step.icon}>
+                      {step.icon}
+                    </span>
+                  </div>
+                  <span className="font-mono text-xs font-semibold text-secondary">0{i + 1}</span>
                 </div>
-                <span className="font-label-uppercase text-label-uppercase text-secondary">Step {i + 1}</span>
-                <h3 className="font-body-md text-body-md font-semibold text-on-surface">{step.title}</h3>
-                <p className="font-caption-sm text-caption-sm text-on-surface-variant">{step.desc}</p>
+                <h3 className="text-base font-semibold text-on-surface pt-1">{step.title}</h3>
+                <p className="text-sm text-on-surface-variant leading-relaxed">{step.desc}</p>
               </div>
             ))}
           </div>
